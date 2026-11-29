@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Tracker Realtime — Supabase + GitHub Pages</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #181c26;
+      --surface-2: #222736;
+      --border: #2e3548;
+      --text: #eef1f7;
+      --muted: #98a2b3;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--warn);
+    }
+
+    .dot.live { background: var(--ok); }
+    .dot.err { background: var(--danger); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select, button {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 12px;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    button {
+      cursor: pointer;
+      background: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+      width: auto;
+      transition: background 0.15s ease;
+    }
+
+    button:hover { background: var(--accent-hover); }
+
+    button.secondary {
+      background: var(--surface-2);
+      border-color: var(--border);
+      font-weight: 500;
+    }
+
+    button.secondary:hover { background: #2b3246; }
+
+    button.danger {
+      background: transparent;
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    button.danger:hover {
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    @media (max-width: 720px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      .form-row button {
+        width: 100%;
+      }
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filters input { width: 220px; }
+    .filters select { width: auto; }
+
+    .game-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .game-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .game-title {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .game-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .game-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .game-actions select {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 12px;
+    }
+
+    .details-summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Meus Jogos (Realtime)</h1>
+      <div class="status-bar" id="statusBar">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Aguardando configuração do Supabase</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <details id="configDetails" open>
+        <summary class="details-summary">Configuração do Supabase (salva neste navegador)</summary>
+        <div class="config-grid">
+          <div>
+            <label for="sbUrl">Supabase Project URL</label>
+            <input id="sbUrl" type="url" placeholder="https://xxxx.supabase.co" />
+          </div>
+          <div>
+            <label for="sbAnonKey">Supabase Anon Key</label>
+            <input id="sbAnonKey" type="password" placeholder="eyJhbGciOi..." />
+          </div>
+          <div>
+            <label for="sbRowId">ID do registro JSON (ex.: default)</label>
+            <input id="sbRowId" type="text" value="default" />
+          </div>
+        </div>
+        <div class="actions-bar">
+          <button id="btnConnect" type="button">Conectar e Sincronizar</button>
+          <button id="btnExportJson" class="secondary" type="button">Baixar JSON</button>
+          <label class="secondary" style="display:inline-flex;align-items:center;gap:6px;padding:9px 12px;cursor:pointer;margin:0;">
+            Importar JSON
+            <input id="importJsonFile" type="file" accept="application/json,.json" style="display:none;" />
+          </label>
+        </div>
+      </details>
+    </section>
+
+    <section class="card">
+      <form id="addGameForm" class="form-row">
+        <div>
+          <label for="gameTitle">Nome do jogo</label>
+          <input id="gameTitle" type="text" placeholder="Ex.: Elden Ring" required />
+        </div>
+        <div>
+          <label for="gamePlatform">Plataforma</label>
+          <select id="gamePlatform">
+            <option value="PC">PC</option>
+            <option value="Switch 2">Switch 2</option>
+            <option value="PS5">PS5</option>
+            <option value="Xbox">Xbox</option>
+            <option value="Portátil">Portátil</option>
+          </select>
+        </div>
+        <div>
+          <label for="gameStatus">Status</label>
+          <select id="gameStatus">
+            <option value="Backlog">Backlog</option>
+            <option value="Jogando">Jogando</option>
+            <option value="Zerado">Zerado</option>
+            <option value="Platinado">Platinado</option>
+          </select>
+        </div>
+        <button type="submit">Adicionar</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <div class="filters">
+          <input id="searchInput" type="search" placeholder="Buscar jogo..." />
+          <select id="filterStatus">
+            <option value="ALL">Todos os status</option>
+            <option value="Backlog">Backlog</option>
+            <option value="Jogando">Jogando</option>
+            <option value="Zerado">Zerado</option>
+            <option value="Platinado">Platinado</option>
+          </select>
+        </div>
+        <div class="game-meta" id="countLabel">0 jogos</div>
+      </div>
+
+      <div id="gameList" class="game-list">
+        <div class="empty">Conecte ao Supabase para carregar sua lista em tempo real.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "sb_realtime_games_cfg_v1";
+    const TABLE_NAME = "game_libraries";
+
+    // Opcional: preencha aqui se quiser embutir URL e Anon Key direto no HTML
+    const DEFAULT_CONFIG = {
+      url: "",
+      anonKey: "",
+      rowId: "default"
+    };
+
+    let sb = null;
+    let channel = null;
+    let currentRowId = "default";
+    let gamesData = {
+      updated_at: null,
+      games: []
+    };
+
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const sbUrlInput = document.getElementById("sbUrl");
+    const sbAnonKeyInput = document.getElementById("sbAnonKey");
+    const sbRowIdInput = document.getElementById("sbRowId");
+    const configDetails = document.getElementById("configDetails");
+    const gameListEl = document.getElementById("gameList");
+    const countLabel = document.getElementById("countLabel");
+    const searchInput = document.getElementById("searchInput");
+    const filterStatus = document.getElementById("filterStatus");
+
+    function setStatus(state, text) {
+      statusDot.className = "dot " + (state || "");
+      statusText.textContent = text;
+    }
+
+    function loadSavedConfig() {
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      } catch (_) {}
+
+      sbUrlInput.value = saved.url || DEFAULT_CONFIG.url || "";
+      sbAnonKeyInput.value = saved.anonKey || DEFAULT_CONFIG.anonKey || "";
+      sbRowIdInput.value = saved.rowId || DEFAULT_CONFIG.rowId || "default";
+    }
+
+    function saveConfig(url, anonKey, rowId) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ url, anonKey, rowId }));
+    }
+
+    function normalizePayload(rawJson) {
+      if (Array.isArray(rawJson)) {
+        return { updated_at: new Date().toISOString(), games: rawJson };
+      }
+      if (rawJson && Array.isArray(rawJson.games)) {
+        return {
+          updated_at: rawJson.updated_at || new Date().toISOString(),
+          games: rawJson.games
+        };
+      }
+      return { updated_at: new Date().toISOString(), games: [] };
+    }
+
+    function renderGames() {
+      const query = searchInput.value.trim().toLowerCase();
+      const statusFilter = filterStatus.value;
+
+      const games = Array.isArray(gamesData.games) ? gamesData.games : [];
+      const filtered = games.filter((g) => {
+        const matchesTitle = !query || (g.title || "").toLowerCase().includes(query) || (g.platform || "").toLowerCase().includes(query);
+        const matchesStatus = statusFilter === "ALL" || g.status === statusFilter;
+        return matchesTitle && matchesStatus;
+      });
+
+      countLabel.textContent = `${filtered.length} de ${games.length} jogo(s)`;
+
+      if (!filtered.length) {
+        gameListEl.innerHTML = `<div class="empty">Nenhum jogo encontrado com o filtro atual.</div>`;
+        return;
+      }
+
+      gameListEl.innerHTML = "";
+      filtered.forEach((game) => {
+        const item = document.createElement("div");
+        item.className = "game-item";
+
+        const info = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "game-title";
+        title.textContent = game.title || "Sem título";
+
+        const meta = document.createElement("div");
+        meta.className = "game-meta";
+        meta.textContent = `${game.platform || "PC"} • Atualizado: ${game.updated_at ? new Date(game.updated_at).toLocaleString("pt-BR") : "—"}`;
+
+        info.appendChild(title);
+        info.appendChild(meta);
+
+        const actions = document.createElement("div");
+        actions.className = "game-actions";
+
+        const statusSelect = document.createElement("select");
+        ["Backlog", "Jogando", "Zerado", "Platinado"].forEach((st) => {
+          const opt = document.createElement("option");
+          opt.value = st;
+          opt.textContent = st;
+          if (game.status === st) opt.selected = true;
+          statusSelect.appendChild(opt);
+        });
+
+        statusSelect.addEventListener("change", async (e) => {
+          const nextStatus = e.target.value;
+          gamesData.games = gamesData.games.map((g) =>
+            g.id === game.id ? { ...g, status: nextStatus, updated_at: new Date().toISOString() } : g
+          );
+          renderGames();
+          await persistToSupabase();
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "danger";
+        delBtn.textContent = "Remover";
+        delBtn.addEventListener("click", async () => {
+          gamesData.games = gamesData.games.filter((g) => g.id !== game.id);
+          renderGames();
+          await persistToSupabase();
+        });
+
+        actions.appendChild(statusSelect);
+        actions.appendChild(delBtn);
+
+        item.appendChild(info);
+        item.appendChild(actions);
+        gameListEl.appendChild(item);
+      });
+    }
+
+    async function fetchInitialRow() {
+      if (!sb) return;
+      setStatus("", "Carregando JSON do Supabase...");
+
+      const { data, error } = await sb
+        .from(TABLE_NAME)
+        .select("id, payload, updated_at")
+        .eq("id", currentRowId)
+        .maybeSingle();
+
+      if (error) {
+        setStatus("err", "Erro ao ler: " + error.message);
+        return;
+      }
+
+      if (!data) {
+        const initialPayload = { updated_at: new Date().toISOString(), games: [] };
+        const { error: insertErr } = await sb
+          .from(TABLE_NAME)
+          .insert({ id: currentRowId, payload: initialPayload });
+
+        if (insertErr) {
+          setStatus("err", "Erro ao criar registro: " + insertErr.message);
+          return;
+        }
+        gamesData = initialPayload;
+      } else {
+        gamesData = normalizePayload(data.payload);
+      }
+
+      renderGames();
+    }
+
+    async function persistToSupabase() {
+      if (!sb) {
+        setStatus("err", "Conecte ao Supabase antes de salvar.");
+        return;
+      }
+
+      setStatus("", "Salvando no Supabase...");
+      gamesData.updated_at = new Date().toISOString();
+
+      const { error } = await sb
+        .from(TABLE_NAME)
+        .upsert(
+          {
+            id: currentRowId,
+            payload: gamesData,
+            updated_at: gamesData.updated_at
+          },
+          { onConflict: "id" }
+        );
+
+      if (error) {
+        setStatus("err", "Falha ao salvar: " + error.message);
+        return;
+      }
+
+      setStatus("live", "Sincronizado em tempo real");
+    }
+
+    function subscribeRealtime() {
+      if (!sb) return;
+      if (channel) {
+        sb.removeChannel(channel);
+      }
+
+      channel = sb
+        .channel(`games-realtime-${currentRowId}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table: TABLE_NAME,
+            filter: `id=eq.${currentRowId}`
+          },
+          (eventPayload) => {
+            const newRecord = eventPayload.new;
+            if (newRecord && newRecord.payload) {
+              gamesData = normalizePayload(newRecord.payload);
+              renderGames();
+              setStatus("live", "Atualizado em tempo real");
+            }
+          }
+        )
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") {
+            setStatus("live", "Conectado em tempo real");
+          } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            setStatus("err", "Realtime instável (" + status + ")");
+          }
+        });
+    }
+
+    async function connectSupabase() {
+      const url = sbUrlInput.value.trim();
+      const anonKey = sbAnonKeyInput.value.trim();
+      const rowId = (sbRowIdInput.value.trim() || "default");
+
+      if (!url || !anonKey) {
+        setStatus("err", "Informe URL e Anon Key do Supabase.");
+        return;
+      }
+
+      currentRowId = rowId;
+      saveConfig(url, anonKey, rowId);
+
+      sb = window.supabase.createClient(url, anonKey, {
+        realtime: { params: { eventsPerSecond: 10 } }
+      });
+
+      await fetchInitialRow();
+      subscribeRealtime();
+      configDetails.open = false;
+    }
+
+    document.getElementById("btnConnect").addEventListener("click", connectSupabase);
+
+    document.getElementById("addGameForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const titleInput = document.getElementById("gameTitle");
+      const platformSelect = document.getElementById("gamePlatform");
+      const statusSelect = document.getElementById("gameStatus");
+
+      const title = titleInput.value.trim();
+      if (!title) return;
+
+      const newGame = {
+        id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(16).slice(2)),
+        title,
+        platform: platformSelect.value,
+        status: statusSelect.value,
+        updated_at: new Date().toISOString()
+      };
+
+      gamesData.games = [newGame, ...(gamesData.games || [])];
+      titleInput.value = "";
+      renderGames();
+      await persistToSupabase();
+    });
+
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(gamesData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `jogos-${currentRowId}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importJsonFile").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        gamesData = normalizePayload(parsed);
+        renderGames();
+        await persistToSupabase();
+      } catch (err) {
+        setStatus("err", "JSON inválido: " + err.message);
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    searchInput.addEventListener("input", renderGames);
+    filterStatus.addEventListener("change", renderGames);
+
+    loadSavedConfig();
+    if (sbUrlInput.value && sbAnonKeyInput.value) {
+      connectSupabase();
+    }
+  </script>
+</body>
+</html>
