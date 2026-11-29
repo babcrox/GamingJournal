@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Game Tracker Realtime — Supabase + GitHub Pages</title>
+  <title>Meus Jogos (Realtime) — GamingJournal</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -252,11 +252,11 @@
         <div class="config-grid">
           <div>
             <label for="sbUrl">Supabase Project URL</label>
-            <input id="sbUrl" type="url" placeholder="https://xxxx.supabase.co" />
+            <input id="sbUrl" type="url" placeholder="https://adlvfbgbudbfomukhani.supabase.co" />
           </div>
           <div>
             <label for="sbAnonKey">Supabase Anon Key</label>
-            <input id="sbAnonKey" type="password" placeholder="eyJhbGciOi..." />
+            <input id="sbAnonKey" type="password" placeholder="Chave anon / publishable" />
           </div>
           <div>
             <label for="sbRowId">ID do registro JSON (ex.: default)</label>
@@ -328,9 +328,8 @@
     const STORAGE_KEY = "sb_realtime_games_cfg_v1";
     const TABLE_NAME = "game_libraries";
 
-    // Opcional: preencha aqui se quiser embutir URL e Anon Key direto no HTML
     const DEFAULT_CONFIG = {
-      url: "",
+      url: "https://adlvfbgbudbfomukhani.supabase.co",
       anonKey: "",
       rowId: "default"
     };
