@@ -304,4 +304,1743 @@
     .book-style-arcane .book-vol-year { background: linear-gradient(135deg, #fef08a 15%, #e879f9 95%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 
     .book-style-knight {
-      background: repeating-
+      background: repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 4px, transparent 4px, transparent 10px), linear-gradient(155deg, #45121b 0%, #22080d 100%);
+      border: 2px solid #dc2626;
+      box-shadow: -10px 0 0 #140407, -12px 0 0 #f59e0b, 0 18px 34px rgba(127, 29, 29, 0.5);
+    }
+    .book-style-knight::before { background: linear-gradient(90deg, #160508 0%, #691926 55%, #26090e 100%); border-right: 1.5px solid #f59e0b; }
+    .book-style-knight::after { background: repeating-linear-gradient(to bottom, #f59e0b 0px, #f59e0b 3px, transparent 3px, transparent 68px); }
+    .book-style-knight .book-vol-year { background: linear-gradient(135deg, #fde68a 15%, #f87171 95%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .book-style-cyber {
+      background: linear-gradient(to right, rgba(0,229,255,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,229,255,0.07) 1px, transparent 1px), linear-gradient(155deg, #122136 0%, #0a111f 100%);
+      background-size: 16px 16px, 16px 16px, 100% 100%;
+      border: 2px solid #00e5ff;
+      box-shadow: -10px 0 0 #050912, -12px 0 0 #00e5ff, 0 18px 34px rgba(0, 229, 255, 0.25);
+    }
+    .book-style-cyber::before { background: linear-gradient(90deg, #060b14 0%, #163454 55%, #091324 100%); border-right: 1.5px solid #00e5ff; }
+    .book-style-cyber::after { background: repeating-linear-gradient(to bottom, #00e5ff 0px, #00e5ff 3px, transparent 3px, transparent 68px); }
+    .book-style-cyber .book-vol-year { background: linear-gradient(135deg, #ffffff 20%, #00e5ff 95%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .book-style-explorer {
+      background: radial-gradient(circle at 25% 80%, rgba(16, 185, 129, 0.22), transparent 50%), linear-gradient(155deg, #123326 0%, #091c15 100%);
+      border: 2px solid #10b981;
+      box-shadow: -10px 0 0 #05110c, -12px 0 0 #fbbf24, 0 18px 34px rgba(6, 78, 59, 0.5);
+    }
+    .book-style-explorer::before { background: linear-gradient(90deg, #05120d 0%, #1b4d39 55%, #0b241a 100%); border-right: 1.5px solid #fbbf24; }
+    .book-style-explorer::after { background: repeating-linear-gradient(to bottom, #fbbf24 0px, #fbbf24 3px, transparent 3px, transparent 68px); }
+    .book-style-explorer .book-vol-year { background: linear-gradient(135deg, #fef3c7 15%, #34d399 95%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .book-style-celestial {
+      background: radial-gradient(circle at 82% 22%, rgba(250, 204, 21, 0.25), transparent 45%), linear-gradient(155deg, #172554 0%, #0c1433 100%);
+      border: 2px solid #facc15;
+      box-shadow: -10px 0 0 #070b1f, -12px 0 0 #fde047, 0 18px 34px rgba(30, 58, 138, 0.55);
+    }
+    .book-style-celestial::before { background: linear-gradient(90deg, #060a1c 0%, #1e3a8a 55%, #0f1c47 100%); border-right: 1.5px solid #fde047; }
+    .book-style-celestial::after { background: repeating-linear-gradient(to bottom, #fde047 0px, #fde047 3px, transparent 3px, transparent 68px); }
+    .book-style-celestial .book-vol-year { background: linear-gradient(135deg, #ffffff 15%, #fde047 95%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .book-style-soulslike {
+      background: radial-gradient(circle at 50% 85%, rgba(249, 115, 22, 0.22), transparent 52%), linear-gradient(155deg, #1c1917 0%, #0c0a09 100%);
+      border: 2px solid #a8a29e;
+      box-shadow: -10px 0 0 #050404, -12px 0 0 #f97316, 0 18px 34px rgba(0, 0, 0, 0.75);
+    }
+    .book-style-soulslike::before { background: linear-gradient(90deg, #080707 0%, #292524 55%, #141211 100%); border-right: 1.5px solid #f97316; }
+    .book-style-soulslike::after { background: repeating-linear-gradient(to bottom, #f97316 0px, #f97316 3px, transparent 3px, transparent 68px); }
+    .book-style-soulslike .book-vol-year { background: linear-gradient(135deg, #f5f5f4 20%, #fb923c 95%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .book-corner-ornament { position: absolute; width: 14px; height: 14px; border-color: rgba(255, 255, 255, 0.35); border-style: solid; pointer-events: none; z-index: 4; }
+    .book-corner-ornament.tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; }
+    .book-corner-ornament.br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; }
+
+    .book-volume-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; position: relative; z-index: 4; }
+    .book-vol-tag { font-family: 'Press Start 2P', monospace; font-size: 0.52rem; color: #fff; background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.28); padding: 4px 8px; border-radius: 5px; }
+    .book-style-switcher { background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.28); color: #fff; font-size: 0.7rem; font-weight: 700; padding: 3px 7px; border-radius: 6px; cursor: pointer; }
+    .book-style-switcher:hover { border-color: var(--accent-primary); }
+
+    .book-vol-year { font-family: 'Press Start 2P', monospace; font-size: 1.95rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; position: relative; z-index: 4; }
+    .book-edition-name { font-family: 'Silkscreen', monospace; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255, 255, 255, 0.82); margin-top: 4px; position: relative; z-index: 4; }
+    .book-vol-subtitle { font-size: 0.8rem; color: rgba(255, 255, 255, 0.68); font-weight: 600; position: relative; z-index: 4; }
+
+    .book-cover-collage { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; height: 76px; position: relative; z-index: 4; }
+    .book-cover-thumb { border-radius: 5px; overflow: hidden; border: 1.5px solid rgba(255, 255, 255, 0.25); background: rgba(0, 0, 0, 0.45); }
+    .book-cover-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .book-vol-stats { background: rgba(6, 9, 16, 0.72); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 10px; padding: 9px 11px; display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; font-weight: 700; position: relative; z-index: 4; }
+    .book-open-cta { text-align: center; font-family: 'Silkscreen', monospace; font-size: 0.76rem; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 8px; position: relative; z-index: 4; }
+
+    .opened-year-banner {
+      background: var(--bg-paper);
+      border: 1.5px solid var(--accent-primary);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: 0 10px 30px rgba(0, 229, 255, 0.14);
+    }
+
+    .opened-year-title-group { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .opened-year-badge { font-family: 'Press Start 2P', monospace; font-size: 0.62rem; background: var(--accent-primary); color: #090c12; padding: 6px 10px; border-radius: 6px; }
+    .banner-right-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .view-mode-toggle { display: inline-flex; background: var(--bg-paper-alt); border: 1.5px solid var(--border-soft); border-radius: 999px; padding: 3px; gap: 4px; }
+    .view-mode-btn { font-family: inherit; font-size: 0.78rem; font-weight: 700; padding: 6px 12px; border-radius: 999px; border: none; background: transparent; color: var(--ink-muted); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s ease; }
+    .view-mode-btn:hover { color: var(--ink-main); }
+    .view-mode-btn.active { background: var(--accent-primary); color: #090c12; box-shadow: 0 2px 10px rgba(0, 229, 255, 0.3); }
+
+    .filter-bar {
+      background: var(--bg-paper);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow-cozy);
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr 1fr 1fr 1.1fr 1.1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .filter-bar input, .filter-bar select {
+      width: 100%;
+      padding: 9px 11px;
+      font-size: 0.84rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-card);
+      color: var(--ink-main);
+    }
+
+    .counter-pill {
+      background: var(--bg-paper);
+      border: 1.5px dashed var(--border-soft);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .interactive-hud-picker { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .hud-pick-btn {
+      background: var(--bg-paper-alt);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 6px 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, filter 0.15s ease;
+      filter: grayscale(1) opacity(0.42);
+      line-height: 1;
+    }
+    .hud-pick-btn:hover { transform: translateY(-2px) scale(1.08); border-color: var(--accent-primary); filter: grayscale(0.15) opacity(0.9); }
+    .hud-pick-btn.filled { filter: none; background: rgba(0, 229, 255, 0.14); border-color: var(--accent-primary); box-shadow: 0 0 10px rgba(0, 229, 255, 0.22); }
+
+    .criteria-hud-card { background: var(--bg-card); border: 1.5px solid var(--border-soft); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .criteria-hud-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; font-weight: 700; }
+    .criteria-hud-title { display: inline-flex; align-items: center; gap: 7px; }
+    .criteria-hud-icons { display: flex; align-items: center; gap: 5px; }
+    .mini-hud-token { flex: 1; height: 30px; border-radius: 6px; border: 1px solid var(--border-soft); background: var(--bg-paper-alt); display: grid; place-items: center; cursor: pointer; filter: grayscale(1) opacity(0.38); transition: all 0.15s ease; }
+    .mini-hud-token:hover { filter: grayscale(0.1) opacity(0.88); border-color: var(--accent-primary); transform: translateY(-1px); }
+    .mini-hud-token.active { filter: none; background: rgba(0, 229, 255, 0.16); border-color: var(--accent-primary); box-shadow: 0 0 8px rgba(0, 229, 255, 0.24); }
+    .mini-hud-clear { background: transparent; border: 1px solid var(--border-soft); color: var(--ink-muted); border-radius: 6px; padding: 2px 7px; font-size: 0.7rem; cursor: pointer; }
+    .mini-hud-clear:hover { color: var(--ink-main); border-color: var(--accent-secondary); }
+
+    @keyframes holoShimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes holoSheenSweep {
+      0% { transform: translateX(-140%) rotate(22deg); }
+      55%, 100% { transform: translateX(240%) rotate(22deg); }
+    }
+
+    .game-card.platinum-foil,
+    .compact-card.platinum-foil {
+      background:
+        linear-gradient(135deg, rgba(250, 204, 21, 0.14) 0%, rgba(0, 229, 255, 0.14) 35%, rgba(255, 42, 133, 0.15) 70%, rgba(168, 85, 247, 0.16) 100%),
+        var(--bg-paper);
+      background-size: 250% 250%, auto;
+      animation: holoShimmer 7s ease infinite;
+      border: 2px solid #facc15;
+      box-shadow:
+        0 0 0 1px rgba(0, 229, 255, 0.45),
+        0 12px 30px rgba(250, 204, 21, 0.22),
+        0 0 24px rgba(255, 42, 133, 0.2);
+      overflow: hidden;
+    }
+
+    .game-card.platinum-foil::after,
+    .compact-card.platinum-foil::after {
+      content: "";
+      position: absolute;
+      top: -40%;
+      left: -60%;
+      width: 45%;
+      height: 180%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), rgba(0, 229, 255, 0.25), rgba(255, 42, 133, 0.2), transparent);
+      transform: rotate(22deg);
+      animation: holoSheenSweep 5.5s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .platinum-foil-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.48rem;
+      padding: 4px 7px;
+      border-radius: 5px;
+      background: linear-gradient(90deg, #facc15, #00e5ff, #ff2a85);
+      color: #090c12;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.45);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 28px;
+      align-items: start;
+    }
+
+    .game-card {
+      background: var(--bg-paper);
+      border-radius: var(--radius-lg);
+      border: 1.5px solid var(--border-soft);
+      box-shadow: var(--shadow-cozy);
+      position: relative;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .game-card:hover { transform: translateY(-4px); border-color: var(--accent-primary); box-shadow: 0 16px 32px rgba(0, 0, 0, 0.55); }
+
+    .game-card::before {
+      content: "";
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 78px;
+      height: 18px;
+      background: var(--tape-color);
+      border-left: 1px dashed rgba(255, 255, 255, 0.22);
+      border-right: 1px dashed rgba(255, 255, 255, 0.22);
+      border-radius: 2px;
+      z-index: 4;
+    }
+
+    .game-card.featured::before { background: var(--tape-accent); }
+    .game-card.featured { border: 2px solid var(--accent-secondary); box-shadow: 0 14px 32px rgba(255, 42, 133, 0.18); }
+
+    .card-cover { position: relative; height: 190px; background: var(--bg-warm); border-radius: var(--radius-lg) var(--radius-lg) 0 0; overflow: hidden; }
+    .card-cover img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; transition: transform 0.35s ease; }
+    .game-card:hover .card-cover img { transform: scale(1.03); }
+
+    .cover-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--ink-muted); font-size: 0.85rem; background: linear-gradient(135deg, var(--bg-card), var(--bg-warm)); }
+
+    .featured-ribbon {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--accent-secondary);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      box-shadow: 0 2px 10px rgba(255, 42, 133, 0.45);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      z-index: 2;
+    }
+
+    .score-stamp {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      background: rgba(11, 15, 23, 0.92);
+      border: 2px solid var(--accent-gold);
+      color: var(--accent-gold);
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 3px 10px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      z-index: 2;
+    }
+
+    .card-body { padding: 18px 20px 16px; flex: 1; display: flex; flex-direction: column; position: relative; z-index: 2; }
+    .card-top-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .platform-tag { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent-primary); background: rgba(0, 229, 255, 0.12); border: 1px solid rgba(0, 229, 255, 0.25); padding: 3px 9px; border-radius: 6px; }
+    .year-label { font-size: 0.8rem; color: var(--ink-muted); font-weight: 600; }
+
+    .game-title { font-size: 1.25rem; line-height: 1.3; margin-bottom: 4px; color: var(--ink-main); }
+    .game-subtitle { font-size: 0.86rem; color: var(--ink-muted); font-style: italic; margin-bottom: 12px; }
+
+    .journal-excerpt {
+      background: var(--bg-paper-alt);
+      border-left: 3px solid var(--accent-primary);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.9rem;
+      color: var(--ink-main);
+      margin-bottom: 14px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-soft);
+      margin-top: auto;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .compact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .compact-card {
+      background: var(--bg-paper);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: var(--shadow-cozy);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .compact-card:hover { transform: translateY(-5px); border-color: var(--accent-primary); box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55); }
+    .compact-card.featured { border-color: var(--accent-secondary); }
+
+    .compact-cover-wrap { position: relative; width: 100%; aspect-ratio: 3 / 4; background: var(--bg-warm); overflow: hidden; }
+    .compact-cover-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; transition: transform 0.3s ease; }
+    .compact-card:hover .compact-cover-wrap img { transform: scale(1.04); }
+
+    .compact-score-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(11, 15, 23, 0.92);
+      border: 1.5px solid var(--accent-gold);
+      color: var(--accent-gold);
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 2px 8px;
+      border-radius: 7px;
+      z-index: 2;
+    }
+
+    .compact-card-body { padding: 11px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; flex: 1; position: relative; z-index: 2; }
+    .compact-title { font-family: 'Fraunces', serif; font-size: 0.98rem; font-weight: 700; line-height: 1.25; color: var(--ink-main); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .compact-bottom-row { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 0.75rem; color: var(--ink-muted); }
+
+    .categories-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+    .category-section {
+      background: var(--bg-paper);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow-cozy);
+      position: relative;
+    }
+    .category-section::before {
+      content: "";
+      position: absolute;
+      top: 14px;
+      bottom: 14px;
+      left: 0;
+      width: 6px;
+      background: linear-gradient(180deg, var(--accent-primary), var(--accent-secondary));
+      border-radius: 0 6px 6px 0;
+    }
+    .category-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1.5px dashed var(--border-soft); flex-wrap: wrap; }
+    .category-title-group h3 { font-size: 1.35rem; display: flex; align-items: center; gap: 8px; }
+    .category-title-group p { color: var(--ink-muted); font-size: 0.9rem; margin-top: 2px; }
+    .category-games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+    .mini-game-card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: var(--radius-md); padding: 12px; display: flex; gap: 12px; align-items: center; transition: transform 0.18s ease, border-color 0.18s ease; }
+    .mini-game-card:hover { transform: translateY(-2px); border-color: var(--accent-primary); }
+    .mini-game-card.platinum-foil { border: 1.5px solid #facc15; background: linear-gradient(135deg, rgba(250, 204, 21, 0.12), rgba(0, 229, 255, 0.12), rgba(255, 42, 133, 0.12)), var(--bg-card); }
+    .mini-thumb { width: 58px; height: 74px; border-radius: 7px; object-fit: cover; object-position: center 20%; background: var(--bg-warm); flex-shrink: 0; }
+    .mini-info { flex: 1; min-width: 0; }
+    .mini-info h4 { font-size: 0.98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-meta { font-size: 0.78rem; color: var(--ink-muted); margin: 2px 0 6px; }
+
+    .journal-sheet {
+      background: var(--bg-paper);
+      border-radius: var(--radius-lg);
+      border: 1.5px solid var(--border-soft);
+      box-shadow: var(--shadow-cozy);
+      padding: 34px 38px;
+      position: relative;
+      background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, var(--page-line) 31px, var(--page-line) 32px);
+    }
+    .journal-sheet::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 26px;
+      width: 2px;
+      background: rgba(255, 42, 133, 0.34);
+    }
+    .journal-sheet-content { padding-left: 22px; }
+    .journal-book-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding-bottom: 18px; margin-bottom: 24px; border-bottom: 2px solid var(--border-soft); }
+    .page-indicator { font-weight: 700; color: var(--ink-muted); font-size: 0.9rem; background: var(--bg-card); padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border-soft); }
+
+    .journal-entry-layout { display: grid; grid-template-columns: 270px 1fr; gap: 30px; align-items: start; }
+    .polaroid-frame { background: var(--cover-frame-bg); padding: 12px 12px 18px; border-radius: 10px; box-shadow: var(--cover-glow); border: 1px solid var(--border-soft); }
+    .polaroid-frame img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: center 20%; border-radius: 6px; display: block; background: var(--bg-warm); }
+    .polaroid-caption { text-align: center; margin-top: 12px; font-family: 'Fraunces', serif; font-weight: 700; color: var(--accent-gold); font-size: 1rem; }
+
+    .entry-header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .entry-title { font-size: 2rem; line-height: 1.2; }
+    .entry-subtitle { font-size: 1.02rem; color: var(--ink-muted); font-style: italic; margin: 4px 0 14px; }
+    .entry-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .badge { background: var(--bg-card); border: 1px solid var(--border-soft); padding: 4px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; color: var(--ink-main); display: inline-flex; align-items: center; gap: 5px; }
+    .badge.highlight { background: rgba(255, 42, 133, 0.16); border-color: rgba(255, 42, 133, 0.45); color: #ff7eb6; }
+    .badge.gold { background: rgba(234, 179, 8, 0.15); border-color: rgba(234, 179, 8, 0.45); color: #fde047; }
+
+    .criteria-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 20px; }
+    .criterion-box { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 10px; padding: 10px 12px; }
+    .criterion-box .c-label { font-size: 0.74rem; color: var(--ink-muted); text-transform: uppercase; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+    .criterion-box .c-val { font-size: 0.95rem; font-weight: 700; margin-top: 5px; display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+
+    .notes-box { background: var(--bg-paper-alt); border: 1px solid var(--border-soft); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
+    .notes-box h4 { font-size: 1.05rem; margin-bottom: 8px; color: var(--accent-primary); display: flex; align-items: center; gap: 7px; }
+    .notes-text { white-space: pre-line; font-size: 0.96rem; line-height: 1.7; }
+
+    .highlights-list { list-style: none; display: grid; gap: 8px; }
+    .highlights-list li { background: var(--bg-card); border: 1px solid var(--border-soft); padding: 9px 13px; border-radius: 8px; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; }
+
+    .journal-nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; padding-top: 18px; border-top: 2px dashed var(--border-soft); gap: 12px; flex-wrap: wrap; }
+    .page-jump { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.85rem; color: var(--ink-muted); }
+    .page-jump select { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border-soft); background: var(--bg-card); color: var(--ink-main); font-size: 0.85rem; max-width: 240px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 12, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--bg-paper);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 740px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      animation: modalPop 0.2s ease;
+    }
+
+    .modal.modal-sm { max-width: 440px; }
+
+    @keyframes modalPop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+
+    .modal-header { padding: 18px 22px; border-bottom: 1px solid var(--border-soft); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--bg-paper); z-index: 3; }
+    .modal-header h3 { font-size: 1.3rem; display: flex; align-items: center; gap: 8px; }
+    .close-btn { background: var(--bg-card); border: 1px solid var(--border-soft); color: var(--ink-main); width: 34px; height: 34px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; display: grid; place-items: center; }
+    .close-btn:hover { background: var(--bg-warm); border-color: var(--accent-secondary); }
+
+    .modal-body { padding: 20px 22px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 0.82rem; font-weight: 700; color: var(--ink-muted); }
+
+    .form-group input, .form-group select, .form-group textarea {
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-card);
+      color: var(--ink-main);
+    }
+
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--accent-primary); }
+    .form-group textarea { min-height: 95px; resize: vertical; }
+
+    .cover-preview-box { margin-top: 8px; display: flex; align-items: center; gap: 14px; background: var(--bg-card); padding: 10px; border-radius: 10px; border: 1px dashed var(--border-soft); }
+    .cover-preview-box img { width: 64px; height: 84px; object-fit: cover; object-position: center 20%; border-radius: 6px; background: var(--bg-warm); }
+
+    .checkbox-row { display: flex; align-items: center; gap: 10px; padding-top: 6px; flex-wrap: wrap; }
+    .checkbox-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent-secondary); }
+
+    .criteria-edit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; background: var(--bg-paper-alt); padding: 14px; border-radius: 12px; border: 1px solid var(--border-soft); }
+    .modal-footer { padding: 16px 22px; border-top: 1px solid var(--border-soft); display: flex; justify-content: flex-end; gap: 10px; background: var(--bg-paper); position: sticky; bottom: 0; z-index: 3; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--bg-card);
+      color: var(--ink-main);
+      border: 1.5px solid var(--accent-primary);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .empty-state { text-align: center; padding: 48px 20px; background: var(--bg-paper); border-radius: var(--radius-lg); border: 1.5px dashed var(--border-soft); }
+
+    .admin-only { display: none !important; }
+    body.is-owner .admin-only { display: inline-flex !important; }
+
+    @media (max-width: 980px) { .filter-bar { grid-template-columns: 1fr 1fr 1fr; } }
+
+    @media (max-width: 820px) {
+      .journal-entry-layout { grid-template-columns: 1fr; }
+      .polaroid-frame { max-width: 250px; margin: 0 auto; }
+      .journal-sheet { padding: 24px 18px 24px 26px; }
+      .journal-sheet::before { left: 14px; }
+      .journal-sheet-content { padding-left: 10px; }
+      .filter-bar { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .header-inner { flex-direction: column; align-items: stretch; gap: 10px; }
+      .brand { gap: 10px; }
+      .brand-icon { width: 44px; height: 44px; }
+      .brand h1 { font-size: 1.15rem; gap: 6px; }
+      .brand p { font-size: 0.78rem; }
+      .gamer-hud-strip { justify-content: space-between; padding: 6px 12px; gap: 8px; font-size: 0.72rem; flex-wrap: wrap; }
+      .hud-xp-bar { width: 54px; }
+      .header-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .header-actions .btn { padding: 9px 12px; font-size: 0.8rem; width: 100%; }
+      .nav-tabs { padding: 0 12px; gap: 7px; margin-top: 14px; }
+      .tab-btn { flex: 1 1 calc(33.333% - 6px); justify-content: center; padding: 9px 10px; font-size: 0.78rem; gap: 6px; }
+      main { padding: 0 12px; margin-top: 16px; }
+      .bookshelf-grid { grid-template-columns: 1fr; gap: 22px; padding: 8px 0 20px; }
+      .year-book-volume { height: auto; min-height: 330px; padding: 18px 16px 16px 28px; }
+      .book-vol-year { font-size: 1.55rem; }
+      .opened-year-banner { padding: 14px; gap: 10px; }
+      .opened-year-title-group h2 { font-size: 1.15rem; }
+      .banner-right-controls { width: 100%; justify-content: space-between; }
+      .view-mode-btn { padding: 5px 10px; font-size: 0.74rem; }
+      .filter-bar { grid-template-columns: 1fr; padding: 12px; gap: 8px; }
+      .cards-grid { grid-template-columns: 1fr; gap: 20px; }
+      .card-cover { height: auto; aspect-ratio: 16 / 10; }
+      .card-body { padding: 14px 14px 12px; }
+      .game-title { font-size: 1.12rem; }
+      .compact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .compact-card-body { padding: 9px 10px; }
+      .compact-title { font-size: 0.88rem; }
+      .category-section { padding: 16px 14px 16px 18px; }
+      .category-games-grid { grid-template-columns: 1fr; }
+      .entry-title { font-size: 1.45rem; }
+      .form-grid { grid-template-columns: 1fr; }
+      .modal { max-height: 94vh; border-radius: 12px; }
+      .modal-header { padding: 14px 16px; }
+      .modal-body { padding: 14px 16px; }
+      .modal-footer { padding: 12px 16px; flex-wrap: wrap; }
+      .toast { left: 12px; right: 12px; bottom: 14px; text-align: center; }
+    }
+  </style>
+</head>
+<body data-theme="pixel">
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg class="px-icon" width="34" height="34" viewBox="0 0 16 16">
+            <rect x="2" y="5" width="12" height="7" fill="#00e5ff"/>
+            <rect x="3" y="6" width="10" height="5" fill="#111827"/>
+            <rect x="4" y="7" width="1" height="3" fill="#ff2a85"/>
+            <rect x="3" y="8" width="3" height="1" fill="#ff2a85"/>
+            <rect x="10" y="7" width="1" height="1" fill="#eab308"/>
+            <rect x="11" y="8" width="1" height="1" fill="#00e5ff"/>
+            <rect x="6" y="2" width="4" height="2" fill="#7c4dff"/>
+            <rect x="7" y="4" width="2" height="1" fill="#7c4dff"/>
+          </svg>
+        </div>
+        <div>
+          <h1>
+            GAMER'S JOURNAL
+            <span class="save-slot-tag">SAVE 01 // PIXEL</span>
+          </h1>
+          <p>Seu diário ilustrado de jornadas, chefões e conquistas</p>
+        </div>
+      </div>
+
+      <div class="gamer-hud-strip" id="gamerHudStrip">
+        <span class="hud-pill" id="hudLevelPill">LV. 1</span>
+        <span class="hud-pill" id="hudXpText">0 XP</span>
+        <div class="hud-xp-bar" title="Progresso de XP">
+          <div class="hud-xp-fill" id="hudXpFill" style="width: 0%;"></div>
+        </div>
+        <span class="hud-pill" id="hudPlatPill">0 PLATINAS</span>
+      </div>
+
+      <div class="header-actions">
+        <div class="auth-badge" id="authBadge" title="Estado de autenticação do proprietário">
+          <span class="auth-dot locked" id="authDot"></span>
+          <span id="authLabel">Modo Leitura</span>
+        </div>
+        <button class="btn btn-secondary" id="btnAuthAction" type="button" onclick="handleAuthButton()">Entrar</button>
+        <button class="btn btn-secondary admin-only" type="button" onclick="abrirModalImportExport()">Backup / JSON</button>
+        <button class="btn btn-primary admin-only" type="button" onclick="abrirModalJogo()">+ Novo Jogo</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-tabs" aria-label="Navegação do Diário">
+    <button class="tab-btn active" id="tab-library" type="button" onclick="mudarAba('library')">
+      Estante por Ano <span class="tab-badge" id="badge-library">0</span>
+    </button>
+    <button class="tab-btn" id="tab-categories" type="button" onclick="mudarAba('categories')">
+      Categorias <span class="tab-badge" id="badge-categories">0</span>
+    </button>
+    <button class="tab-btn" id="tab-journal" type="button" onclick="mudarAba('journal')">
+      Diário em Página <span class="tab-badge" id="badge-journal">0</span>
+    </button>
+  </nav>
+
+  <main>
+    <section id="view-library"></section>
+    <section id="view-categories" style="display: none;"></section>
+    <section id="view-journal" style="display: none;"></section>
+  </main>
+
+  <div class="modal-backdrop" id="login-modal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="loginModalTitle">Entrar como Proprietário</h3>
+        <button class="close-btn" type="button" onclick="fecharModal('login-modal')" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="loginForm" onsubmit="submeterLogin(event)">
+        <div class="modal-body">
+          <div class="form-grid" style="grid-template-columns: 1fr;">
+            <div class="form-group">
+              <label for="loginEmail">E-mail cadastrado no Supabase Auth</label>
+              <input type="email" id="loginEmail" required autocomplete="email" placeholder="seu-email@exemplo.com">
+            </div>
+            <div class="form-group">
+              <label for="loginPassword">Senha</label>
+              <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••••">
+            </div>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--ink-muted); margin-top: 12px;">
+            Visitantes podem visualizar o catálogo normalmente; apenas a conta autorizada pode salvar, editar ou excluir.
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="fecharModal('login-modal')">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitLogin">Autenticar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="game-modal" role="dialog" aria-modal="true" aria-labelledby="gameModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="gameModalTitle">Registrar Jogo no Diário</h3>
+        <button class="close-btn" type="button" onclick="fecharModal('game-modal')" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="gameForm" onsubmit="salvarJogo(event)">
+        <div class="modal-body">
+          <input type="hidden" id="gameId">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="gameTitle">Título do Jogo *</label>
+              <input type="text" id="gameTitle" required placeholder="Ex: Chrono Trigger">
+            </div>
+            <div class="form-group">
+              <label for="gameSubtitle">Subtítulo / Arca / Campanha</label>
+              <input type="text" id="gameSubtitle" placeholder="Ex: Rota do Final Verdadeiro">
+            </div>
+            <div class="form-group">
+              <label for="gamePlatform">Plataforma *</label>
+              <input type="text" id="gamePlatform" required placeholder="Ex: PC, Switch 2, PS1, SNES">
+            </div>
+            <div class="form-group">
+              <label for="gameYear">Ano em que jogou *</label>
+              <input type="number" id="gameYear" required min="1970" max="2100" value="2026">
+            </div>
+            <div class="form-group">
+              <label for="gameStatus">Status</label>
+              <select id="gameStatus">
+                <option value="Zerado">Zerado</option>
+                <option value="Jogando">Jogando</option>
+                <option value="Platinado / 100%">Platinado / 100%</option>
+                <option value="Na Fila">Na Fila</option>
+                <option value="Dropado">Dropado</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="gameHours">Tempo de Jogo (ex: 42h)</label>
+              <input type="text" id="gameHours" placeholder="Ex: 38h">
+            </div>
+            <div class="form-group full">
+              <label>Categorias / Coleções</label>
+              <div id="gameCategoriesCheckboxes" class="checkbox-row"></div>
+            </div>
+            <div class="form-group full">
+              <label for="gameCoverUrl">URL da Capa (ou imagem local / base64)</label>
+              <input type="text" id="gameCoverUrl" placeholder="https://..." oninput="atualizarPreviewCapa()">
+              <div class="cover-preview-box">
+                <img id="coverPreviewImg" src="" alt="Preview da capa" onerror="this.style.opacity='0.25'">
+                <div style="font-size: 0.8rem; color: var(--ink-muted);">
+                  Cole o link de uma imagem de capa ou envie um arquivo abaixo:
+                  <div style="margin-top: 6px;">
+                    <input type="file" id="gameCoverFile" accept="image/*" onchange="carregarArquivoCapa(event)" style="font-size: 0.78rem;">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label>Avaliação Geral (0 a 5 Corações Pixel)</label>
+              <div class="interactive-hud-picker" id="overallHeartsPicker"></div>
+              <input type="hidden" id="gameScore" value="8.0">
+              <div style="font-size: 0.78rem; color: var(--ink-muted); margin-top: 4px;" id="overallScoreLabel">Nota equivalente: 8.0 / 10</div>
+            </div>
+
+            <div class="form-group full">
+              <label>Critérios Especiais (Ícones HUD)</label>
+              <div class="criteria-edit-grid" id="criteriaHudGrid"></div>
+            </div>
+
+            <div class="form-group full">
+              <label for="gameNotes">Relato da Jornada (Diário)</label>
+              <textarea id="gameNotes" placeholder="Escreva o que marcou nessa campanha, chefões, descobertas..."></textarea>
+            </div>
+            <div class="form-group full">
+              <label for="gameHighlights">Momentos Marcantes (um por linha)</label>
+              <textarea id="gameHighlights" placeholder="Ex: Batalha final contra Lavos&#10;Descoberta da vila secreta"></textarea>
+            </div>
+            <div class="form-group full checkbox-row">
+              <input type="checkbox" id="gameFeatured">
+              <label for="gameFeatured" style="margin:0; cursor:pointer;">Marcar como Destaque do Diário</label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="fecharModal('game-modal')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar no Diário</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="category-modal" role="dialog" aria-modal="true" aria-labelledby="categoryModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="categoryModalTitle">Nova Categoria</h3>
+        <button class="close-btn" type="button" onclick="fecharModal('category-modal')" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="categoryForm" onsubmit="salvarCategoria(event)">
+        <div class="modal-body">
+          <input type="hidden" id="categoryId">
+          <div class="form-grid" style="grid-template-columns: 1fr;">
+            <div class="form-group">
+              <label for="categoryName">Nome da Categoria *</label>
+              <input type="text" id="categoryName" required placeholder="Ex: Jogados em 2026">
+            </div>
+            <div class="form-group">
+              <label for="categoryDesc">Descrição</label>
+              <input type="text" id="categoryDesc" placeholder="Ex: Campanhas concluídas ou em andamento este ano">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="fecharModal('category-modal')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Categoria</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="io-modal" role="dialog" aria-modal="true" aria-labelledby="ioModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="ioModalTitle">Backup &amp; JSON</h3>
+        <button class="close-btn" type="button" onclick="fecharModal('io-modal')" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.9rem; color: var(--ink-muted); margin-bottom: 14px;">
+          Exporte ou importe seu catálogo completo em JSON. Ao importar, as alterações são sincronizadas com o Supabase se você estiver autenticado.
+        </p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="baixarJSON()">Baixar JSON</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="copiarJSON()">Copiar JSON</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="aplicarJSONTextarea()">Importar do Texto Abaixo</button>
+        </div>
+        <div class="form-group">
+          <label for="jsonDumpArea">Conteúdo JSON</label>
+          <textarea id="jsonDumpArea" style="min-height: 220px; font-family: monospace; font-size: 0.78rem;"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="fecharModal('io-modal')">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =====================================================================
+       CONFIGURAÇÃO DE AUTENTICAÇÃO E SUPABASE
+       Substitua OWNER_EMAIL pelo seu e-mail exato do Supabase Auth.
+       ===================================================================== */
+    const SUPABASE_URL = "https://adlvfbgbudbfomukhani.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_hVTNjxEYLRCtsl-HZJSxuA_53-gQDyv";
+    const OWNER_EMAIL = "SEU_EMAIL_AQUI@exemplo.com";
+    const SUPABASE_ROW_ID = "default_journal";
+
+    const supabaseClient =
+      window.supabase && SUPABASE_ANON_KEY
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
+    let currentSession = null;
+
+    function isOwnerAuthenticated() {
+      return Boolean(
+        currentSession &&
+        currentSession.user &&
+        currentSession.user.email &&
+        OWNER_EMAIL &&
+        !OWNER_EMAIL.includes("SEU_EMAIL_AQUI") &&
+        currentSession.user.email.toLowerCase() === OWNER_EMAIL.toLowerCase()
+      );
+    }
+
+    function aplicarEstadoAuthUI() {
+      const authed = isOwnerAuthenticated();
+      document.body.classList.toggle("is-owner", authed);
+
+      const dot = document.getElementById("authDot");
+      const label = document.getElementById("authLabel");
+      const btn = document.getElementById("btnAuthAction");
+
+      if (authed) {
+        dot.className = "auth-dot unlocked";
+        label.textContent = currentSession.user.email;
+        btn.textContent = "Sair";
+      } else {
+        dot.className = "auth-dot locked";
+        label.textContent = "Modo Leitura";
+        btn.textContent = "Entrar";
+      }
+
+      renderizarTudo();
+    }
+
+    function handleAuthButton() {
+      if (isOwnerAuthenticated()) {
+        sairConta();
+      } else {
+        document.getElementById("loginEmail").value =
+          OWNER_EMAIL && !OWNER_EMAIL.includes("SEU_EMAIL_AQUI") ? OWNER_EMAIL : "";
+        document.getElementById("loginPassword").value = "";
+        abrirModal("login-modal");
+      }
+    }
+
+    async function submeterLogin(event) {
+      event.preventDefault();
+      if (!supabaseClient) {
+        mostrarToast("Cliente Supabase não inicializado.");
+        return;
+      }
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const btn = document.getElementById("btnSubmitLogin");
+      btn.disabled = true;
+      btn.textContent = "Entrando...";
+
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        currentSession = data.session;
+        aplicarEstadoAuthUI();
+        fecharModal("login-modal");
+        mostrarToast("Autenticado com sucesso!");
+        await carregarDoSupabase();
+      } catch (err) {
+        mostrarToast("Falha no login: " + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Autenticar";
+      }
+    }
+
+    async function sairConta() {
+      if (supabaseClient) {
+        await supabaseClient.auth.signOut();
+      }
+      currentSession = null;
+      aplicarEstadoAuthUI();
+      mostrarToast("Sessão encerrada (Modo Leitura).");
+    }
+
+    function exigirPermissaoEscrita() {
+      if (!isOwnerAuthenticated()) {
+        mostrarToast("Faça login com sua conta de proprietário para alterar o diário.");
+        handleAuthButton();
+        return false;
+      }
+      return true;
+    }
+
+    const STORAGE_KEY = "gamers_journal_pixel_v1";
+
+    const BOOK_STYLES = [
+      { id: "arcane", name: "Arcana" },
+      { id: "knight", name: "Cavaleiro" },
+      { id: "cyber", name: "Cyber" },
+      { id: "explorer", name: "Explorador" },
+      { id: "celestial", name: "Celestial" },
+      { id: "soulslike", name: "Brasa" }
+    ];
+
+    const DEFAULT_STATE = {
+      theme: "pixel",
+      viewMode: "detailed",
+      yearBookStyles: {
+        "2026": "cyber",
+        "2025": "arcane",
+        "2024": "knight"
+      },
+      categories: [
+        { id: "cat-2026", name: "Jogados em 2026", description: "Jogos vividos neste ano." },
+        { id: "cat-rpg", name: "RPG & Aventura", description: "Histórias longas, mundos abertos e progressão." },
+        { id: "cat-retro", name: "Clássicos & Retro", description: "Cartuchos, discos e nostalgia pixelada." }
+      ],
+      games: [
+        {
+          id: "g-1",
+          title: "Chrono Trigger",
+          subtitle: "Viagem no Tempo & Final Verdadeiro",
+          platform: "SNES / PC",
+          year: 2025,
+          status: "Zerado",
+          hours: "28h",
+          score: 9.8,
+          featured: true,
+          coverUrl: "",
+          categories: ["cat-rpg", "cat-retro"],
+          criteria: { story: 5, gameplay: 5, visuals: 5, sound: 5, difficulty: 3 },
+          notes: "Ritmo impecável do início ao fim, sem enrolação e com trilha sonora inesquecível.",
+          highlights: ["Batalha contra Lavos", "Abertura no Milênio de Leene"]
+        },
+        {
+          id: "g-2",
+          title: "Castlevania: Symphony of the Night",
+          subtitle: "Castelo Invertido de Drácula",
+          platform: "PS1 / PC",
+          year: 2026,
+          status: "Platinado / 100%",
+          hours: "22h",
+          score: 9.6,
+          featured: true,
+          coverUrl: "",
+          categories: ["cat-2026", "cat-retro"],
+          criteria: { story: 4, gameplay: 5, visuals: 5, sound: 5, difficulty: 3 },
+          notes: "Exploração viciante, segredos a cada sala e sensação de poder crescendo com Alucard.",
+          highlights: ["Entrada no Castelo Invertido", "Trilha de Michiru Yamane"]
+        }
+      ]
+    };
+
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let activeTab = "library";
+    let selectedYear = null;
+    let journalIndex = 0;
+    let editingGameId = null;
+    let editingCategoryId = null;
+
+    function salvarEstadoLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function carregarEstadoLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+            ...parsed,
+            yearBookStyles: {
+              ...DEFAULT_STATE.yearBookStyles,
+              ...(parsed.yearBookStyles || {})
+            }
+          };
+        }
+      } catch (_) {}
+    }
+
+    async function carregarDoSupabase() {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from("game_libraries")
+          .select("payload")
+          .eq("id", SUPABASE_ROW_ID)
+          .maybeSingle();
+        if (error) throw error;
+        if (data && data.payload && Array.isArray(data.payload.games)) {
+          state = {
+            ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+            ...data.payload,
+            yearBookStyles: {
+              ...DEFAULT_STATE.yearBookStyles,
+              ...(data.payload.yearBookStyles || {})
+            }
+          };
+          salvarEstadoLocal();
+          renderizarTudo();
+        }
+      } catch (err) {
+        console.warn("Falha ao ler do Supabase:", err.message || err);
+      }
+    }
+
+    async function persistirEstado() {
+      salvarEstadoLocal();
+      renderizarTudo();
+
+      if (!supabaseClient || !isOwnerAuthenticated()) return;
+      try {
+        const { error } = await supabaseClient
+          .from("game_libraries")
+          .upsert({
+            id: SUPABASE_ROW_ID,
+            user_id: currentSession.user.id,
+            payload: state,
+            updated_at: new Date().toISOString()
+          });
+        if (error) throw error;
+      } catch (err) {
+        mostrarToast("Salvo localmente, mas erro no Supabase: " + (err.message || err));
+      }
+    }
+
+    function mostrarToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function abrirModal(id) { document.getElementById(id).classList.add("open"); }
+    function fecharModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function mudarAba(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.getElementById("tab-" + tab).classList.add("active");
+      document.getElementById("view-library").style.display = tab === "library" ? "" : "none";
+      document.getElementById("view-categories").style.display = tab === "categories" ? "" : "none";
+      document.getElementById("view-journal").style.display = tab === "journal" ? "" : "none";
+      renderizarTudo();
+    }
+
+    function isPlatinum(game) {
+      return String(game.status || "").toLowerCase().includes("platinado") || String(game.status || "").includes("100%");
+    }
+
+    function atualizarHudTopo() {
+      const totalGames = state.games.length;
+      const plats = state.games.filter(isPlatinum).length;
+      const xp = totalGames * 150 + plats * 300;
+      const level = Math.max(1, Math.floor(xp / 500) + 1);
+      const pct = Math.min(100, Math.round(((xp % 500) / 500) * 100));
+
+      document.getElementById("hudLevelPill").textContent = `LV. ${level}`;
+      document.getElementById("hudXpText").textContent = `${xp} XP`;
+      document.getElementById("hudXpFill").style.width = `${pct}%`;
+      document.getElementById("hudPlatPill").textContent = `${plats} PLATINAS`;
+
+      document.getElementById("badge-library").textContent = totalGames;
+      document.getElementById("badge-categories").textContent = state.categories.length;
+      document.getElementById("badge-journal").textContent = totalGames;
+    }
+
+    function getAnosDisponiveis() {
+      const years = new Set(state.games.map((g) => String(g.year || "2026")));
+      return Array.from(years).sort((a, b) => Number(b) - Number(a));
+    }
+
+    function renderizarEstante() {
+      const container = document.getElementById("view-library");
+      if (selectedYear) {
+        renderizarAnoAberto(container, selectedYear);
+        return;
+      }
+
+      const years = getAnosDisponiveis();
+      const authed = isOwnerAuthenticated();
+
+      let html = `
+        <div class="library-header-bar">
+          <h2>Estante por Ano</h2>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <span class="counter-pill">${state.games.length} jogos catalogados</span>
+            ${authed ? `<button type="button" class="btn btn-primary btn-sm" onclick="abrirModalJogo()">+ Novo Jogo</button>` : ""}
+          </div>
+        </div>
+      `;
+
+      if (!years.length) {
+        html += `<div class="empty-state"><p>Nenhum jogo cadastrado ainda.</p></div>`;
+        container.innerHTML = html;
+        return;
+      }
+
+      html += `<div class="bookshelf-grid">`;
+      years.forEach((yr, idx) => {
+        const yearGames = state.games.filter((g) => String(g.year) === yr);
+        const styleId = state.yearBookStyles[yr] || BOOK_STYLES[idx % BOOK_STYLES.length].id;
+        const styleMeta = BOOK_STYLES.find((s) => s.id === styleId) || BOOK_STYLES[0];
+        const thumbs = yearGames.filter((g) => g.coverUrl).slice(0, 3);
+
+        html += `
+          <div class="year-book-volume book-style-${styleId}" onclick="abrirAno('${yr}')">
+            <span class="book-corner-ornament tr"></span>
+            <span class="book-corner-ornament br"></span>
+            <div class="book-volume-top">
+              <span class="book-vol-tag">VOL. ${years.length - idx}</span>
+              ${authed ? `
+                <button type="button" class="book-style-switcher" onclick="event.stopPropagation(); alternarEstiloLivro('${yr}')" title="Trocar estilo da capa">
+                  ${styleMeta.name}
+                </button>` : `<span class="book-vol-tag">${styleMeta.name}</span>`}
+            </div>
+            <div>
+              <div class="book-vol-year">${yr}</div>
+              <div class="book-edition-name">Edição ${styleMeta.name}</div>
+              <div class="book-vol-subtitle">${yearGames.length} ${yearGames.length === 1 ? "jogo registrado" : "jogos registrados"}</div>
+            </div>
+            <div class="book-cover-collage">
+              ${[0, 1, 2].map((i) => thumbs[i]
+                ? `<div class="book-cover-thumb"><img src="${thumbs[i].coverUrl}" alt="${thumbs[i].title}"></div>`
+                : `<div class="book-cover-thumb"></div>`
+              ).join("")}
+            </div>
+            <div class="book-vol-stats">
+              <span>${yearGames.filter(isPlatinum).length} Platinas</span>
+              <span>${yearGames.filter((g) => g.featured).length} Destaques</span>
+            </div>
+            <div class="book-open-cta">Abrir Volume &rarr;</div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    function abrirAno(yr) { selectedYear = String(yr); renderizarEstante(); }
+    function voltarEstante() { selectedYear = null; renderizarEstante(); }
+
+    function alternarEstiloLivro(yr) {
+      if (!exigirPermissaoEscrita()) return;
+      const current = state.yearBookStyles[yr] || BOOK_STYLES[0].id;
+      const i = BOOK_STYLES.findIndex((s) => s.id === current);
+      state.yearBookStyles[yr] = BOOK_STYLES[(i + 1) % BOOK_STYLES.length].id;
+      persistirEstado();
+    }
+
+    function alternarModoVisualizacao(mode) {
+      state.viewMode = mode;
+      salvarEstadoLocal();
+      renderizarAnoAberto(document.getElementById("view-library"), selectedYear);
+    }
+
+    function renderizarAnoAberto(container, yr) {
+      const allInYear = state.games.filter((g) => String(g.year) === String(yr));
+      const q = (document.getElementById("filterSearch")?.value || "").toLowerCase().trim();
+      const statusFilter = document.getElementById("filterStatus")?.value || "";
+      const platFilter = document.getElementById("filterPlat")?.value || "";
+      const featFilter = document.getElementById("filterFeatured")?.value || "";
+
+      const filtered = allInYear.filter((g) => {
+        if (q && !`${g.title} ${g.subtitle || ""} ${g.platform || ""} ${g.notes || ""}`.toLowerCase().includes(q)) return false;
+        if (statusFilter && g.status !== statusFilter) return false;
+        if (platFilter === "plat" && !isPlatinum(g)) return false;
+        if (featFilter === "feat" && !g.featured) return false;
+        return true;
+      });
+
+      const isCompact = state.viewMode === "compact";
+      const authed = isOwnerAuthenticated();
+
+      container.innerHTML = `
+        <div class="opened-year-banner">
+          <div class="opened-year-title-group">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="voltarEstante()">&larr; Estante</button>
+            <span class="opened-year-badge">ANO ${yr}</span>
+            <h2 style="font-size: 1.35rem;">Volume ${yr}</h2>
+          </div>
+          <div class="banner-right-controls">
+            <div class="view-mode-toggle">
+              <button type="button" class="view-mode-btn ${!isCompact ? "active" : ""}" onclick="alternarModoVisualizacao('detailed')">Detalhado</button>
+              <button type="button" class="view-mode-btn ${isCompact ? "active" : ""}" onclick="alternarModoVisualizacao('compact')">Compacto</button>
+            </div>
+            ${authed ? `<button type="button" class="btn btn-primary btn-sm" onclick="abrirModalJogo({ year: ${Number(yr)} })">+ Jogo em ${yr}</button>` : ""}
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input type="search" id="filterSearch" placeholder="Buscar jogo, nota, plataforma..." value="${q}" oninput="renderizarAnoAberto(document.getElementById('view-library'), '${yr}')">
+          <select id="filterStatus" onchange="renderizarAnoAberto(document.getElementById('view-library'), '${yr}')">
+            <option value="">Todos os status</option>
+            <option value="Zerado" ${statusFilter === "Zerado" ? "selected" : ""}>Zerado</option>
+            <option value="Jogando" ${statusFilter === "Jogando" ? "selected" : ""}>Jogando</option>
+            <option value="Platinado / 100%" ${statusFilter === "Platinado / 100%" ? "selected" : ""}>Platinado / 100%</option>
+            <option value="Na Fila" ${statusFilter === "Na Fila" ? "selected" : ""}>Na Fila</option>
+            <option value="Dropado" ${statusFilter === "Dropado" ? "selected" : ""}>Dropado</option>
+          </select>
+          <select id="filterPlat" onchange="renderizarAnoAberto(document.getElementById('view-library'), '${yr}')">
+            <option value="">Todas as conquistas</option>
+            <option value="plat" ${platFilter === "plat" ? "selected" : ""}>Apenas Platinados / 100%</option>
+          </select>
+          <select id="filterFeatured" onchange="renderizarAnoAberto(document.getElementById('view-library'), '${yr}')">
+            <option value="">Todos os jogos</option>
+            <option value="feat" ${featFilter === "feat" ? "selected" : ""}>Apenas Destaques</option>
+          </select>
+          <span class="counter-pill" style="grid-column: span 3; text-align: right;">Exibindo ${filtered.length} de ${allInYear.length}</span>
+        </div>
+
+        ${filtered.length === 0 ? `<div class="empty-state"><p>Nenhum jogo encontrado com esses filtros.</p></div>` :
+          isCompact ? `
+            <div class="compact-grid">
+              ${filtered.map((g) => `
+                <div class="compact-card ${isPlatinum(g) ? "platinum-foil" : ""} ${g.featured ? "featured" : ""}" onclick="irParaJogoNoDiario('${g.id}')">
+                  <div class="compact-cover-wrap">
+                    <span class="compact-score-badge">${Number(g.score || 0).toFixed(1)}</span>
+                    ${g.coverUrl ? `<img src="${g.coverUrl}" alt="${g.title}">` : `<div class="cover-placeholder">Sem Capa</div>`}
+                  </div>
+                  <div class="compact-card-body">
+                    <div class="compact-title">${g.title}</div>
+                    <div class="compact-bottom-row">
+                      <span>${g.platform || ""}</span>
+                      ${isPlatinum(g) ? `<span class="platinum-foil-badge">100%</span>` : `<span>${g.status || ""}</span>`}
+                    </div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          ` : `
+            <div class="cards-grid">
+              ${filtered.map((g) => `
+                <article class="game-card ${isPlatinum(g) ? "platinum-foil" : ""} ${g.featured ? "featured" : ""}">
+                  <div class="card-cover">
+                    ${g.featured ? `<span class="featured-ribbon">Destaque</span>` : ""}
+                    <span class="score-stamp">${Number(g.score || 0).toFixed(1)}</span>
+                    ${g.coverUrl ? `<img src="${g.coverUrl}" alt="${g.title}">` : `<div class="cover-placeholder">Sem Capa</div>`}
+                  </div>
+                  <div class="card-body">
+                    <div class="card-top-meta">
+                      <span class="platform-tag">${g.platform || "Geral"}</span>
+                      <span class="year-label">${g.status || ""}${g.hours ? " · " + g.hours : ""}</span>
+                    </div>
+                    <h3 class="game-title">${g.title}</h3>
+                    ${g.subtitle ? `<p class="game-subtitle">${g.subtitle}</p>` : ""}
+                    ${isPlatinum(g) ? `<div style="margin-bottom: 10px;"><span class="platinum-foil-badge">PLATINADO / 100%</span></div>` : ""}
+                    ${g.notes ? `<div class="journal-excerpt">${g.notes}</div>` : ""}
+                    <div class="card-footer">
+                      <button type="button" class="btn btn-secondary btn-sm" onclick="irParaJogoNoDiario('${g.id}')">Ler Página</button>
+                      ${authed ? `
+                        <div class="card-actions">
+                          <button type="button" class="btn btn-secondary btn-sm" onclick="abrirModalJogo(null, '${g.id}')">Editar</button>
+                          <button type="button" class="btn btn-danger btn-sm" onclick="excluirJogo('${g.id}')">Excluir</button>
+                        </div>` : ""}
+                    </div>
+                  </div>
+                </article>
+              `).join("")}
+            </div>
+          `
+        }
+      `;
+    }
+
+    function renderizarCategorias() {
+      const container = document.getElementById("view-categories");
+      const authed = isOwnerAuthenticated();
+
+      let html = `
+        <div class="categories-toolbar">
+          <h2>Categorias &amp; Coleções</h2>
+          ${authed ? `<button type="button" class="btn btn-primary btn-sm" onclick="abrirModalCategoria()">+ Nova Categoria</button>` : ""}
+        </div>
+      `;
+
+      state.categories.forEach((cat) => {
+        const list = state.games.filter((g) => Array.isArray(g.categories) && g.categories.includes(cat.id));
+        html += `
+          <div class="category-section">
+            <div class="category-header">
+              <div class="category-title-group">
+                <h3>${cat.name} <span class="counter-pill">${list.length}</span></h3>
+                <p>${cat.description || ""}</p>
+              </div>
+              ${authed ? `
+                <div style="display:flex; gap:8px;">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="abrirModalCategoria('${cat.id}')">Editar</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="excluirCategoria('${cat.id}')">Remover</button>
+                </div>` : ""}
+            </div>
+            <div class="category-games-grid">
+              ${list.length ? list.map((g) => `
+                <div class="mini-game-card ${isPlatinum(g) ? "platinum-foil" : ""}" onclick="irParaJogoNoDiario('${g.id}')" style="cursor:pointer;">
+                  <img class="mini-thumb" src="${g.coverUrl || ""}" alt="${g.title}" onerror="this.style.opacity='0.2'">
+                  <div class="mini-info">
+                    <h4>${g.title}</h4>
+                    <div class="mini-meta">${g.platform || ""} · ${g.year || ""}</div>
+                    <span class="badge gold">${Number(g.score || 0).toFixed(1)}</span>
+                  </div>
+                </div>
+              `).join("") : `<p style="color: var(--ink-muted); font-size: 0.88rem;">Nenhum jogo nesta categoria ainda.</p>`}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function irParaJogoNoDiario(gameId) {
+      const idx = state.games.findIndex((g) => g.id === gameId);
+      if (idx >= 0) journalIndex = idx;
+      mudarAba("journal");
+    }
+
+    function renderizarDiario() {
+      const container = document.getElementById("view-journal");
+      if (!state.games.length) {
+        container.innerHTML = `<div class="empty-state"><p>Nenhuma página no diário ainda.</p></div>`;
+        return;
+      }
+      if (journalIndex >= state.games.length) journalIndex = 0;
+      if (journalIndex < 0) journalIndex = state.games.length - 1;
+
+      const g = state.games[journalIndex];
+      const authed = isOwnerAuthenticated();
+      const catNames = (g.categories || [])
+        .map((cid) => state.categories.find((c) => c.id === cid)?.name)
+        .filter(Boolean);
+
+      container.innerHTML = `
+        <div class="journal-sheet">
+          <div class="journal-sheet-content">
+            <div class="journal-book-header">
+              <span class="page-indicator">Página ${journalIndex + 1} de ${state.games.length}</span>
+              <div class="page-jump">
+                <label for="jumpGameSelect">Ir para:</label>
+                <select id="jumpGameSelect" onchange="journalIndex = Number(this.value); renderizarDiario();">
+                  ${state.games.map((item, i) => `<option value="${i}" ${i === journalIndex ? "selected" : ""}>${item.title} (${item.year})</option>`).join("")}
+                </select>
+              </div>
+            </div>
+
+            <div class="journal-entry-layout">
+              <div class="polaroid-frame">
+                ${g.coverUrl ? `<img src="${g.coverUrl}" alt="${g.title}">` : `<div class="cover-placeholder" style="aspect-ratio:3/4;">Sem Capa</div>`}
+                <div class="polaroid-caption">Nota ${Number(g.score || 0).toFixed(1)} / 10</div>
+              </div>
+
+              <div>
+                <div class="entry-header-row">
+                  <h2 class="entry-title">${g.title}</h2>
+                  ${authed ? `
+                    <div style="display:flex; gap:8px;">
+                      <button type="button" class="btn btn-secondary btn-sm" onclick="abrirModalJogo(null, '${g.id}')">Editar</button>
+                      <button type="button" class="btn btn-danger btn-sm" onclick="excluirJogo('${g.id}')">Excluir</button>
+                    </div>` : ""}
+                </div>
+                ${g.subtitle ? `<p class="entry-subtitle">${g.subtitle}</p>` : ""}
+
+                <div class="entry-badges">
+                  <span class="badge">${g.platform || "Geral"}</span>
+                  <span class="badge">${g.year || ""}</span>
+                  <span class="badge">${g.status || ""}</span>
+                  ${g.hours ? `<span class="badge">${g.hours}</span>` : ""}
+                  ${isPlatinum(g) ? `<span class="platinum-foil-badge">PLATINADO / 100%</span>` : ""}
+                  ${g.featured ? `<span class="badge highlight">Destaque</span>` : ""}
+                  ${catNames.map((cn) => `<span class="badge">${cn}</span>`).join("")}
+                </div>
+
+                <div class="criteria-grid">
+                  <div class="criterion-box"><div class="c-label">História</div><div class="c-val">${g.criteria?.story ?? "-"}/5</div></div>
+                  <div class="criterion-box"><div class="c-label">Gameplay</div><div class="c-val">${g.criteria?.gameplay ?? "-"}/5</div></div>
+                  <div class="criterion-box"><div class="c-label">Visual</div><div class="c-val">${g.criteria?.visuals ?? "-"}/5</div></div>
+                  <div class="criterion-box"><div class="c-label">Som</div><div class="c-val">${g.criteria?.sound ?? "-"}/5</div></div>
+                  <div class="criterion-box"><div class="c-label">Desafio</div><div class="c-val">${g.criteria?.difficulty ?? "-"}/5</div></div>
+                </div>
+
+                ${g.notes ? `
+                  <div class="notes-box">
+                    <h4>Relato da Jornada</h4>
+                    <div class="notes-text">${g.notes}</div>
+                  </div>` : ""}
+
+                ${Array.isArray(g.highlights) && g.highlights.length ? `
+                  <div class="notes-box">
+                    <h4>Momentos Marcantes</h4>
+                    <ul class="highlights-list">
+                      ${g.highlights.map((h) => `<li>${h}</li>`).join("")}
+                    </ul>
+                  </div>` : ""}
+              </div>
+            </div>
+
+            <div class="journal-nav-footer">
+              <button type="button" class="btn btn-secondary" onclick="journalIndex--; renderizarDiario();">&larr; Página Anterior</button>
+              <button type="button" class="btn btn-secondary" onclick="journalIndex++; renderizarDiario();">Próxima Página &rarr;</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function montarPickersModalJogo(game) {
+      const heartsPicker = document.getElementById("overallHeartsPicker");
+      const currentHearts = Math.max(0, Math.min(5, Math.round((Number(game?.score ?? 8) / 10) * 5)));
+      document.getElementById("gameScore").value = Number(game?.score ?? 8).toFixed(1);
+      document.getElementById("overallScoreLabel").textContent = `Nota equivalente: ${Number(game?.score ?? 8).toFixed(1)} / 10`;
+
+      heartsPicker.innerHTML = "";
+      for (let i = 1; i <= 5; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hud-pick-btn" + (i <= currentHearts ? " filled" : "");
+        btn.textContent = "♥";
+        btn.onclick = () => {
+          const score = (i * 2).toFixed(1);
+          document.getElementById("gameScore").value = score;
+          document.getElementById("overallScoreLabel").textContent = `Nota equivalente: ${score} / 10`;
+          heartsPicker.querySelectorAll(".hud-pick-btn").forEach((b, idx) => {
+            b.classList.toggle("filled", idx < i);
+          });
+        };
+        heartsPicker.appendChild(btn);
+      }
+
+      const defs = [
+        ["story", "História"],
+        ["gameplay", "Gameplay"],
+        ["visuals", "Visual"],
+        ["sound", "Som"],
+        ["difficulty", "Desafio"]
+      ];
+      const grid = document.getElementById("criteriaHudGrid");
+      grid.innerHTML = "";
+      defs.forEach(([key, label]) => {
+        let val = Number(game?.criteria?.[key] ?? 4);
+        const card = document.createElement("div");
+        card.className = "criteria-hud-card";
+        card.dataset.criterionKey = key;
+        card.dataset.criterionVal = String(val);
+
+        const header = document.createElement("div");
+        header.className = "criteria-hud-header";
+        header.innerHTML = `<span class="criteria-hud-title">${label}</span>`;
+
+        const clearBtn = document.createElement("button");
+        clearBtn.type = "button";
+        clearBtn.className = "mini-hud-clear";
+        clearBtn.textContent = "Limpar";
+
+        const iconsRow = document.createElement("div");
+        iconsRow.className = "criteria-hud-icons";
+
+        const refreshTokens = () => {
+          card.dataset.criterionVal = String(val);
+          iconsRow.querySelectorAll(".mini-hud-token").forEach((tok, idx) => {
+            tok.classList.toggle("active", idx + 1 <= val);
+          });
+        };
+
+        clearBtn.onclick = () => { val = 0; refreshTokens(); };
+
+        for (let n = 1; n <= 5; n++) {
+          const tok = document.createElement("button");
+          tok.type = "button";
+          tok.className = "mini-hud-token" + (n <= val ? " active" : "");
+          tok.textContent = String(n);
+          tok.onclick = () => { val = n; refreshTokens(); };
+          iconsRow.appendChild(tok);
+        }
+
+        header.appendChild(clearBtn);
+        card.appendChild(header);
+        card.appendChild(iconsRow);
+        grid.appendChild(card);
+      });
+
+      const catBox = document.getElementById("gameCategoriesCheckboxes");
+      catBox.innerHTML = state.categories.map((c) => {
+        const checked = Array.isArray(game?.categories) && game.categories.includes(c.id) ? "checked" : "";
+        return `<label style="display:inline-flex; align-items:center; gap:5px; font-size:0.82rem; cursor:pointer;"><input type="checkbox" name="gameCat" value="${c.id}" ${checked}> ${c.name}</label>`;
+      }).join("");
+    }
+
+    function abrirModalJogo(defaults = null, gameId = null) {
+      if (!exigirPermissaoEscrita()) return;
+      editingGameId = gameId || null;
+      const game = gameId ? state.games.find((g) => g.id === gameId) : null;
+
+      document.getElementById("gameModalTitle").textContent = game ? "Editar Jogo" : "Registrar Jogo no Diário";
+      document.getElementById("gameId").value = game ? game.id : "";
+      document.getElementById("gameTitle").value = game ? game.title : (defaults?.title || "");
+      document.getElementById("gameSubtitle").value = game ? (game.subtitle || "") : "";
+      document.getElementById("gamePlatform").value = game ? (game.platform || "") : "";
+      document.getElementById("gameYear").value = game ? (game.year || 2026) : (defaults?.year || 2026);
+      document.getElementById("gameStatus").value = game ? (game.status || "Zerado") : "Zerado";
+      document.getElementById("gameHours").value = game ? (game.hours || "") : "";
+      document.getElementById("gameCoverUrl").value = game ? (game.coverUrl || "") : "";
+      document.getElementById("gameNotes").value = game ? (game.notes || "") : "";
+      document.getElementById("gameHighlights").value = game && Array.isArray(game.highlights) ? game.highlights.join("\n") : "";
+      document.getElementById("gameFeatured").checked = Boolean(game?.featured);
+
+      montarPickersModalJogo(game || defaults || {});
+      atualizarPreviewCapa();
+      abrirModal("game-modal");
+    }
+
+    function atualizarPreviewCapa() {
+      const url = document.getElementById("gameCoverUrl").value.trim();
+      const img = document.getElementById("coverPreviewImg");
+      img.src = url;
+      img.style.opacity = url ? "1" : "0.25";
+    }
+
+    function carregarArquivoCapa(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("gameCoverUrl").value = reader.result;
+        atualizarPreviewCapa();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function salvarJogo(event) {
+      event.preventDefault();
+      if (!exigirPermissaoEscrita()) return;
+
+      const criteria = {};
+      document.querySelectorAll("#criteriaHudGrid .criteria-hud-card").forEach((card) => {
+        criteria[card.dataset.criterionKey] = Number(card.dataset.criterionVal || 0);
+      });
+
+      const selectedCats = Array.from(document.querySelectorAll("#gameCategoriesCheckboxes input[name='gameCat']:checked"))
+        .map((cb) => cb.value);
+
+      const highlights = document.getElementById("gameHighlights").value
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const yearVal = Number(document.getElementById("gameYear").value || 2026);
+      if (!state.yearBookStyles[String(yearVal)]) {
+        state.yearBookStyles[String(yearVal)] = BOOK_STYLES[state.games.length % BOOK_STYLES.length].id;
+      }
+
+      const payload = {
+        id: editingGameId || ("g-" + Date.now()),
+        title: document.getElementById("gameTitle").value.trim(),
+        subtitle: document.getElementById("gameSubtitle").value.trim(),
+        platform: document.getElementById("gamePlatform").value.trim(),
+        year: yearVal,
+        status: document.getElementById("gameStatus").value,
+        hours: document.getElementById("gameHours").value.trim(),
+        score: Number(document.getElementById("gameScore").value || 8),
+        coverUrl: document.getElementById("gameCoverUrl").value.trim(),
+        categories: selectedCats,
+        criteria,
+        notes: document.getElementById("gameNotes").value.trim(),
+        highlights,
+        featured: document.getElementById("gameFeatured").checked
+      };
+
+      if (editingGameId) {
+        const idx = state.games.findIndex((g) => g.id === editingGameId);
+        if (idx >= 0) state.games[idx] = payload;
+      } else {
+        state.games.unshift(payload);
+      }
+
+      await persistirEstado();
+      fecharModal("game-modal");
+      mostrarToast("Jogo salvo no diário!");
+    }
+
+    async function excluirJogo(gameId) {
+      if (!exigirPermissaoEscrita()) return;
+      if (!confirm("Deseja realmente excluir este jogo do diário?")) return;
+      state.games = state.games.filter((g) => g.id !== gameId);
+      await persistirEstado();
+      mostrarToast("Jogo removido.");
+    }
+
+    function abrirModalCategoria(catId = null) {
+      if (!exigirPermissaoEscrita()) return;
+      editingCategoryId = catId || null;
+      const cat = catId ? state.categories.find((c) => c.id === catId) : null;
+      document.getElementById("categoryModalTitle").textContent = cat ? "Editar Categoria" : "Nova Categoria";
+      document.getElementById("categoryId").value = cat ? cat.id : "";
+      document.getElementById("categoryName").value = cat ? cat.name : "";
+      document.getElementById("categoryDesc").value = cat ? (cat.description || "") : "";
+      abrirModal("category-modal");
+    }
+
+    async function salvarCategoria(event) {
+      event.preventDefault();
+      if (!exigirPermissaoEscrita()) return;
+
+      const name = document.getElementById("categoryName").value.trim();
+      const description = document.getElementById("categoryDesc").value.trim();
+      if (!name) return;
+
+      if (editingCategoryId) {
+        const idx = state.categories.findIndex((c) => c.id === editingCategoryId);
+        if (idx >= 0) state.categories[idx] = { ...state.categories[idx], name, description };
+      } else {
+        state.categories.push({ id: "cat-" + Date.now(), name, description });
+      }
+
+      await persistirEstado();
+      fecharModal("category-modal");
+      mostrarToast("Categoria salva!");
+    }
+
+    async function excluirCategoria(catId) {
+      if (!exigirPermissaoEscrita()) return;
+      if (!confirm("Remover esta categoria?")) return;
+      state.categories = state.categories.filter((c) => c.id !== catId);
+      state.games.forEach((g) => {
+        if (Array.isArray(g.categories)) g.categories = g.categories.filter((id) => id !== catId);
+      });
+      await persistirEstado();
+      mostrarToast("Categoria removida.");
+    }
+
+    function abrirModalImportExport() {
+      if (!exigirPermissaoEscrita()) return;
+      document.getElementById("jsonDumpArea").value = JSON.stringify(state, null, 2);
+      abrirModal("io-modal");
+    }
+
+    function baixarJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "gamers-journal-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function copiarJSON() {
+      navigator.clipboard?.writeText(document.getElementById("jsonDumpArea").value);
+      mostrarToast("JSON copiado para a área de transferência!");
+    }
+
+    async function aplicarJSONTextarea() {
+      if (!exigirPermissaoEscrita()) return;
+      try {
+        const parsed = JSON.parse(document.getElementById("jsonDumpArea").value);
+        if (!Array.isArray(parsed.games)) throw new Error("JSON deve conter o array 'games'.");
+        state = {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          yearBookStyles: {
+            ...DEFAULT_STATE.yearBookStyles,
+            ...(parsed.yearBookStyles || {})
+          }
+        };
+        await persistirEstado();
+        fecharModal("io-modal");
+        mostrarToast("JSON importado e sincronizado!");
+      } catch (err) {
+        mostrarToast("JSON inválido: " + (err.message || err));
+      }
+    }
+
+    function renderizarTudo() {
+      atualizarHudTopo();
+      if (activeTab === "library") renderizarEstante();
+      else if (activeTab === "categories") renderizarCategorias();
+      else if (activeTab === "journal") renderizarDiario();
+    }
+
+    (async function iniciar() {
+      carregarEstadoLocal();
+      aplicarEstadoAuthUI();
+      await carregarDoSupabase();
+
+      if (supabaseClient) {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        currentSession = session;
+        aplicarEstadoAuthUI();
+
+        supabaseClient.auth.onAuthStateChange((_event, sessionNext) => {
+          currentSession = sessionNext;
+          aplicarEstadoAuthUI();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
