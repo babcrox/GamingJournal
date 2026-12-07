@@ -1,4 +1,4 @@
-;<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
@@ -745,6 +745,9 @@
     .highlights-list { list-style: none; display: grid; gap: 8px; }
     .highlights-list li { background: var(--bg-card); border: 1px solid var(--border-soft); padding: 9px 13px; border-radius: 8px; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; }
 
+    .screenshots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+    .screenshots-grid img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-soft); cursor: pointer; }
+
     .journal-nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; padding-top: 18px; border-top: 2px dashed var(--border-soft); gap: 12px; flex-wrap: wrap; }
     .page-jump { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.85rem; color: var(--ink-muted); }
     .page-jump select { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border-soft); background: var(--bg-card); color: var(--ink-main); font-size: 0.85rem; max-width: 240px; }
@@ -1028,14 +1031,15 @@
               <div id="gameCategoriesCheckboxes" class="checkbox-row"></div>
             </div>
             <div class="form-group full">
-              <label for="gameCoverUrl">URL da Capa (ou imagem local / base64)</label>
+              <label for="gameCoverUrl">Capa do Jogo (Upload automático no Supabase Storage ou URL)</label>
               <input type="text" id="gameCoverUrl" placeholder="https://..." oninput="atualizarPreviewCapa()">
               <div class="cover-preview-box">
                 <img id="coverPreviewImg" src="" alt="Preview da capa" onerror="this.style.opacity='0.25'">
                 <div style="font-size: 0.8rem; color: var(--ink-muted);">
-                  Cole o link de uma imagem de capa ou envie um arquivo abaixo:
+                  Cole o link de uma imagem de capa ou envie um arquivo para o Storage:
                   <div style="margin-top: 6px;">
                     <input type="file" id="gameCoverFile" accept="image/*" onchange="carregarArquivoCapa(event)" style="font-size: 0.78rem;">
+                    <span id="uploadStatusLabel" style="display:block; margin-top:4px; color: var(--accent-primary); font-weight:700;"></span>
                   </div>
                 </div>
               </div>
@@ -1069,7 +1073,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" onclick="fecharModal('game-modal')">Cancelar</button>
-          <button type="submit" class="btn btn-primary">Salvar no Diário</button>
+          <button type="submit" class="btn btn-primary" id="btnSalvarJogo">Salvar no Diário</button>
         </div>
       </form>
     </div>
@@ -1111,11 +1115,12 @@
       </div>
       <div class="modal-body">
         <p style="font-size: 0.9rem; color: var(--ink-muted); margin-bottom: 14px;">
-          Exporte ou importe seu catálogo completo em JSON. Ao importar, as alterações são sincronizadas com o Supabase se você estiver autenticado.
+          Exporte, importe ou migre imagens em Base64 antigas para o Supabase Storage (bucket <code>game-covers</code>) para evitar payloads pesados.
         </p>
         <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
           <button type="button" class="btn btn-secondary btn-sm" onclick="baixarJSON()">Baixar JSON</button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="copiarJSON()">Copiar JSON</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnMigrateStorage" onclick="migrarBase64ParaStorage()">Migrar Imagens Base64 &rarr; Storage</button>
           <button type="button" class="btn btn-primary btn-sm" onclick="aplicarJSONTextarea()">Importar do Texto Abaixo</button>
         </div>
         <div class="form-group">
@@ -1133,13 +1138,13 @@
 
   <script>
     /* =====================================================================
-       CONFIGURAÇÃO DE AUTENTICAÇÃO E SUPABASE
-       Substitua OWNER_EMAIL pelo seu e-mail exato do Supabase Auth.
+       CONFIGURAÇÃO DE AUTENTICAÇÃO, SUPABASE E STORAGE
        ===================================================================== */
     const SUPABASE_URL = "https://adlvfbgbudbfomukhani.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_hVTNjxEYLRCtsl-HZJSxuA_53-gQDyv";
-    const OWNER_EMAIL = "SEU_EMAIL_AQUI@exemplo.com";
-    const SUPABASE_ROW_ID = "default";
+    const OWNER_EMAIL = brunoborgescardoso@gmail.com;
+    const STORAGE_BUCKET = "game-covers";
+    const DEFAULT_ROW_ID = "default";
 
     const supabaseClient =
       window.supabase && SUPABASE_ANON_KEY
@@ -1147,16 +1152,12 @@
         : null;
 
     let currentSession = null;
+    let activeDbRowId = DEFAULT_ROW_ID;
 
     function isOwnerAuthenticated() {
-      return Boolean(
-        currentSession &&
-        currentSession.user &&
-        currentSession.user.email &&
-        OWNER_EMAIL &&
-        !OWNER_EMAIL.includes("SEU_EMAIL_AQUI") &&
-        currentSession.user.email.toLowerCase() === OWNER_EMAIL.toLowerCase()
-      );
+      if (!currentSession || !currentSession.user) return false;
+      if (!OWNER_EMAIL || OWNER_EMAIL.includes("SEU_EMAIL_AQUI")) return true;
+      return (currentSession.user.email || "").toLowerCase() === OWNER_EMAIL.toLowerCase();
     }
 
     function aplicarEstadoAuthUI() {
@@ -1169,7 +1170,7 @@
 
       if (authed) {
         dot.className = "auth-dot unlocked";
-        label.textContent = currentSession.user.email;
+        label.textContent = currentSession.user.email || "Proprietário";
         btn.textContent = "Sair";
       } else {
         dot.className = "auth-dot locked";
@@ -1261,40 +1262,7 @@
         { id: "cat-rpg", name: "RPG & Aventura", description: "Histórias longas, mundos abertos e progressão." },
         { id: "cat-retro", name: "Clássicos & Retro", description: "Cartuchos, discos e nostalgia pixelada." }
       ],
-      games: [
-        {
-          id: "g-1",
-          title: "Chrono Trigger",
-          subtitle: "Viagem no Tempo & Final Verdadeiro",
-          platform: "SNES / PC",
-          year: 2025,
-          status: "Zerado",
-          hours: "28h",
-          score: 9.8,
-          featured: true,
-          coverUrl: "",
-          categories: ["cat-rpg", "cat-retro"],
-          criteria: { story: 5, gameplay: 5, visuals: 5, sound: 5, difficulty: 3 },
-          notes: "Ritmo impecável do início ao fim, sem enrolação e com trilha sonora inesquecível.",
-          highlights: ["Batalha contra Lavos", "Abertura no Milênio de Leene"]
-        },
-        {
-          id: "g-2",
-          title: "Castlevania: Symphony of the Night",
-          subtitle: "Castelo Invertido de Drácula",
-          platform: "PS1 / PC",
-          year: 2026,
-          status: "Platinado / 100%",
-          hours: "22h",
-          score: 9.6,
-          featured: true,
-          coverUrl: "",
-          categories: ["cat-2026", "cat-retro"],
-          criteria: { story: 4, gameplay: 5, visuals: 5, sound: 5, difficulty: 3 },
-          notes: "Exploração viciante, segredos a cada sala e sensação de poder crescendo com Alucard.",
-          highlights: ["Entrada no Castelo Invertido", "Trilha de Michiru Yamane"]
-        }
-      ]
+      games: []
     };
 
     let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -1304,52 +1272,132 @@
     let editingGameId = null;
     let editingCategoryId = null;
 
+    /* Normaliza payloads de versões anteriores (ex: coverImage -> coverUrl, completedYear -> year, rating -> score) */
+    function normalizarJogo(raw, idx = 0) {
+      const yearNum = Number(raw.year || raw.completedYear || 2026);
+      const scoreNum = raw.score !== undefined ? Number(raw.score) : (raw.rating !== undefined ? Number(raw.rating) : 8.0);
+      const cats = Array.isArray(raw.categories)
+        ? raw.categories
+        : (raw.categoryId ? [raw.categoryId] : []);
+
+      let statusStr = raw.status || "Zerado";
+      if (raw.platinum && !String(statusStr).toLowerCase().includes("platinado")) {
+        statusStr = "Platinado / 100%";
+      }
+
+      return {
+        ...raw,
+        id: raw.id || `g-${Date.now()}-${idx}`,
+        title: raw.title || "Sem Título",
+        subtitle: raw.subtitle || "",
+        platform: raw.platform || "PC",
+        year: yearNum,
+        status: statusStr,
+        hours: raw.hours || raw.playtime || "",
+        score: scoreNum,
+        featured: Boolean(raw.featured),
+        coverUrl: raw.coverUrl || raw.coverImage || "",
+        screenshots: Array.isArray(raw.screenshots) ? raw.screenshots : [],
+        categories: cats,
+        criteria: {
+          story: Number(raw.criteria?.story ?? 4),
+          gameplay: Number(raw.criteria?.gameplay ?? 4),
+          visuals: Number(raw.criteria?.visuals ?? 4),
+          sound: Number(raw.criteria?.sound ?? 4),
+          difficulty: Number(raw.criteria?.difficulty ?? 3)
+        },
+        notes: raw.notes || raw.review || "",
+        highlights: Array.isArray(raw.highlights) ? raw.highlights : []
+      };
+    }
+
+    function aplicarPayloadNoEstado(rawPayload) {
+      if (!rawPayload || typeof rawPayload !== "object") return false;
+      const gamesArray = Array.isArray(rawPayload.games) ? rawPayload.games : null;
+      if (!gamesArray) return false;
+
+      const normalizedGames = gamesArray.map((g, i) => normalizarJogo(g, i));
+      const categoriesArray = Array.isArray(rawPayload.categories) && rawPayload.categories.length
+        ? rawPayload.categories
+        : JSON.parse(JSON.stringify(DEFAULT_STATE.categories));
+
+      state = {
+        ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+        ...rawPayload,
+        categories: categoriesArray,
+        games: normalizedGames,
+        yearBookStyles: {
+          ...DEFAULT_STATE.yearBookStyles,
+          ...(rawPayload.yearBookStyles || {})
+        }
+      };
+      return true;
+    }
+
     function salvarEstadoLocal() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (_) {}
+      } catch (e) {
+        console.warn("Aviso localStorage (possível limite de tamanho com imagens):", e.message);
+      }
     }
 
     function carregarEstadoLocal() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          const parsed = JSON.parse(raw);
-          state = {
-            ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
-            ...parsed,
-            yearBookStyles: {
-              ...DEFAULT_STATE.yearBookStyles,
-              ...(parsed.yearBookStyles || {})
-            }
-          };
+          aplicarPayloadNoEstado(JSON.parse(raw));
         }
       } catch (_) {}
     }
 
+    /* Busca os jogos já inseridos na tabela game_libraries (suporta id='default', id=user_id ou qualquer registro existente) */
     async function carregarDoSupabase() {
       if (!supabaseClient) return;
       try {
-        const { data, error } = await supabaseClient
-          .from("game_libraries")
-          .select("payload")
-          .eq("id", SUPABASE_ROW_ID)
-          .maybeSingle();
-        if (error) throw error;
-        if (data && data.payload && Array.isArray(data.payload.games)) {
-          state = {
-            ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
-            ...data.payload,
-            yearBookStyles: {
-              ...DEFAULT_STATE.yearBookStyles,
-              ...(data.payload.yearBookStyles || {})
+        let rows = null;
+
+        if (currentSession?.user?.id) {
+          const resUser = await supabaseClient
+            .from("game_libraries")
+            .select("*")
+            .eq("user_id", currentSession.user.id)
+            .order("updated_at", { ascending: false })
+            .limit(5);
+          if (!resUser.error && resUser.data && resUser.data.length) {
+            rows = resUser.data;
+          }
+        }
+
+        if (!rows || !rows.length) {
+          const resAll = await supabaseClient
+            .from("game_libraries")
+            .select("*")
+            .order("updated_at", { ascending: false })
+            .limit(10);
+          if (resAll.error) throw resAll.error;
+          rows = resAll.data;
+        }
+
+        if (rows && rows.length) {
+          const bestRow =
+            rows.find((r) => Array.isArray(r.payload?.games) && r.payload.games.length > 0) ||
+            rows.find((r) => Array.isArray(r.data?.games) && r.data.games.length > 0) ||
+            rows.find((r) => r.id === DEFAULT_ROW_ID) ||
+            rows[0];
+
+          if (bestRow) {
+            activeDbRowId = bestRow.id || DEFAULT_ROW_ID;
+            const rawPayload = bestRow.payload || bestRow.data || (Array.isArray(bestRow.games) ? bestRow : null);
+            if (aplicarPayloadNoEstado(rawPayload)) {
+              salvarEstadoLocal();
+              renderizarTudo();
             }
-          };
-          salvarEstadoLocal();
-          renderizarTudo();
+          }
         }
       } catch (err) {
         console.warn("Falha ao ler do Supabase:", err.message || err);
+        mostrarToast("Aviso ao sincronizar com Supabase: " + (err.message || err));
       }
     }
 
@@ -1359,17 +1407,181 @@
 
       if (!supabaseClient || !isOwnerAuthenticated()) return;
       try {
+        const rowPayload = {
+          id: activeDbRowId || DEFAULT_ROW_ID,
+          payload: state,
+          updated_at: new Date().toISOString()
+        };
+        if (currentSession?.user?.id) {
+          rowPayload.user_id = currentSession.user.id;
+        }
+
         const { error } = await supabaseClient
           .from("game_libraries")
-          .upsert({
-            id: SUPABASE_ROW_ID,
-            user_id: currentSession.user.id,
-            payload: state,
-            updated_at: new Date().toISOString()
-          });
+          .upsert(rowPayload);
         if (error) throw error;
       } catch (err) {
         mostrarToast("Salvo localmente, mas erro no Supabase: " + (err.message || err));
+      }
+    }
+
+    function iniciarRealtimeSupabase() {
+      if (!supabaseClient) return;
+      supabaseClient
+        .channel("game_libraries_changes")
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "game_libraries" },
+          (change) => {
+            const record = change.new;
+            if (!record) return;
+            const rawPayload = record.payload || record.data;
+            if (aplicarPayloadNoEstado(rawPayload)) {
+              activeDbRowId = record.id || activeDbRowId;
+              salvarEstadoLocal();
+              renderizarTudo();
+            }
+          }
+        )
+        .subscribe();
+    }
+
+    /* =====================================================================
+       SUPABASE STORAGE: UPLOAD DIRETO E MIGRAÇÃO DE BASE64
+       ===================================================================== */
+    function dataUrlParaBlob(dataUrl) {
+      const [header, base64Data] = dataUrl.split(",");
+      const mimeMatch = header.match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
+      const binary = atob(base64Data);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return { blob: new Blob([bytes], { type: mime }), mime };
+    }
+
+    function extensaoPorMime(mime) {
+      if (mime.includes("png")) return "png";
+      if (mime.includes("webp")) return "webp";
+      if (mime.includes("gif")) return "gif";
+      return "jpg";
+    }
+
+    async function uploadArquivoParaStorage(fileOrBlob, prefix = "cover") {
+      if (!supabaseClient) throw new Error("Supabase não inicializado.");
+      const mime = fileOrBlob.type || "image/jpeg";
+      const ext = fileOrBlob.name
+        ? fileOrBlob.name.split(".").pop().toLowerCase()
+        : extensaoPorMime(mime);
+      const folder = currentSession?.user?.id || "public";
+      const filePath = `${folder}/${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+      const { error: uploadError } = await supabaseClient.storage
+        .from(STORAGE_BUCKET)
+        .upload(filePath, fileOrBlob, {
+          contentType: mime,
+          cacheControl: "3600",
+          upsert: false
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { data: pubData } = supabaseClient.storage
+        .from(STORAGE_BUCKET)
+        .getPublicUrl(filePath);
+
+      if (!pubData || !pubData.publicUrl) {
+        throw new Error("Não foi possível obter a URL pública do Storage.");
+      }
+      return pubData.publicUrl;
+    }
+
+    async function carregarArquivoCapa(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const statusEl = document.getElementById("uploadStatusLabel");
+      const saveBtn = document.getElementById("btnSalvarJogo");
+
+      if (supabaseClient && isOwnerAuthenticated()) {
+        try {
+          statusEl.textContent = "Enviando capa para o Supabase Storage...";
+          saveBtn.disabled = true;
+          const publicUrl = await uploadArquivoParaStorage(file, "cover");
+          document.getElementById("gameCoverUrl").value = publicUrl;
+          atualizarPreviewCapa();
+          statusEl.textContent = "Upload concluído!";
+          mostrarToast("Capa salva no Supabase Storage!");
+        } catch (err) {
+          console.error("Erro no upload para Storage:", err);
+          statusEl.textContent = "Falha no Storage (" + (err.message || err) + "). Usando preview local.";
+          mostrarToast("Erro no Storage: " + (err.message || err));
+          const reader = new FileReader();
+          reader.onload = () => {
+            document.getElementById("gameCoverUrl").value = reader.result;
+            atualizarPreviewCapa();
+          };
+          reader.readAsDataURL(file);
+        } finally {
+          saveBtn.disabled = false;
+        }
+      } else {
+        const reader = new FileReader();
+        reader.onload = () => {
+          document.getElementById("gameCoverUrl").value = reader.result;
+          atualizarPreviewCapa();
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    async function migrarBase64ParaStorage() {
+      if (!exigirPermissaoEscrita()) return;
+      const btn = document.getElementById("btnMigrateStorage");
+      btn.disabled = true;
+      btn.textContent = "Migrando imagens...";
+
+      let migradas = 0;
+      try {
+        for (const game of state.games) {
+          if (typeof game.coverUrl === "string" && game.coverUrl.startsWith("data:image/")) {
+            const { blob } = dataUrlParaBlob(game.coverUrl);
+            game.coverUrl = await uploadArquivoParaStorage(blob, "cover");
+            delete game.coverImage;
+            migradas++;
+          }
+          if (typeof game.coverImage === "string" && game.coverImage.startsWith("data:image/")) {
+            const { blob } = dataUrlParaBlob(game.coverImage);
+            game.coverUrl = await uploadArquivoParaStorage(blob, "cover");
+            delete game.coverImage;
+            migradas++;
+          }
+          if (Array.isArray(game.screenshots)) {
+            for (let i = 0; i < game.screenshots.length; i++) {
+              const sc = game.screenshots[i];
+              if (typeof sc === "string" && sc.startsWith("data:image/")) {
+                const { blob } = dataUrlParaBlob(sc);
+                game.screenshots[i] = await uploadArquivoParaStorage(blob, `shot-${i}`);
+                migradas++;
+              }
+            }
+          }
+        }
+
+        document.getElementById("jsonDumpArea").value = JSON.stringify(state, null, 2);
+        await persistirEstado();
+        mostrarToast(
+          migradas > 0
+            ? `${migradas} imagem(ns) migrada(s) para o Storage e sincronizada(s)!`
+            : "Nenhuma imagem Base64 pendente encontrada."
+        );
+      } catch (err) {
+        mostrarToast("Erro na migração para Storage: " + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Migrar Imagens Base64 -> Storage";
       }
     }
 
@@ -1378,7 +1590,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3500);
     }
 
     function abrirModal(id) { document.getElementById(id).classList.add("open"); }
@@ -1395,7 +1607,9 @@
     }
 
     function isPlatinum(game) {
-      return String(game.status || "").toLowerCase().includes("platinado") || String(game.status || "").includes("100%");
+      return Boolean(game.platinum) ||
+        String(game.status || "").toLowerCase().includes("platinado") ||
+        String(game.status || "").includes("100%");
     }
 
     function atualizarHudTopo() {
@@ -1441,7 +1655,7 @@
       `;
 
       if (!years.length) {
-        html += `<div class="empty-state"><p>Nenhum jogo cadastrado ainda.</p></div>`;
+        html += `<div class="empty-state"><p>Nenhum jogo cadastrado ainda. Clique em "Entrar" para adicionar ou sincronizar seus jogos.</p></div>`;
         container.innerHTML = html;
         return;
       }
@@ -1740,6 +1954,14 @@
                       ${g.highlights.map((h) => `<li>${h}</li>`).join("")}
                     </ul>
                   </div>` : ""}
+
+                ${Array.isArray(g.screenshots) && g.screenshots.length ? `
+                  <div class="notes-box">
+                    <h4>Capturas de Tela</h4>
+                    <div class="screenshots-grid">
+                      ${g.screenshots.map((src) => `<img src="${src}" alt="Screenshot de ${g.title}" onclick="window.open('${src}', '_blank')">`).join("")}
+                    </div>
+                  </div>` : ""}
               </div>
             </div>
 
@@ -1848,6 +2070,8 @@
       document.getElementById("gameStatus").value = game ? (game.status || "Zerado") : "Zerado";
       document.getElementById("gameHours").value = game ? (game.hours || "") : "";
       document.getElementById("gameCoverUrl").value = game ? (game.coverUrl || "") : "";
+      document.getElementById("gameCoverFile").value = "";
+      document.getElementById("uploadStatusLabel").textContent = "";
       document.getElementById("gameNotes").value = game ? (game.notes || "") : "";
       document.getElementById("gameHighlights").value = game && Array.isArray(game.highlights) ? game.highlights.join("\n") : "";
       document.getElementById("gameFeatured").checked = Boolean(game?.featured);
@@ -1862,17 +2086,6 @@
       const img = document.getElementById("coverPreviewImg");
       img.src = url;
       img.style.opacity = url ? "1" : "0.25";
-    }
-
-    function carregarArquivoCapa(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        document.getElementById("gameCoverUrl").value = reader.result;
-        atualizarPreviewCapa();
-      };
-      reader.readAsDataURL(file);
     }
 
     async function salvarJogo(event) {
@@ -1897,13 +2110,18 @@
         state.yearBookStyles[String(yearVal)] = BOOK_STYLES[state.games.length % BOOK_STYLES.length].id;
       }
 
+      const existing = editingGameId ? state.games.find((g) => g.id === editingGameId) : null;
+      const statusVal = document.getElementById("gameStatus").value;
+
       const payload = {
+        ...(existing || {}),
         id: editingGameId || ("g-" + Date.now()),
         title: document.getElementById("gameTitle").value.trim(),
         subtitle: document.getElementById("gameSubtitle").value.trim(),
         platform: document.getElementById("gamePlatform").value.trim(),
         year: yearVal,
-        status: document.getElementById("gameStatus").value,
+        status: statusVal,
+        platinum: statusVal.toLowerCase().includes("platinado") || statusVal.includes("100%"),
         hours: document.getElementById("gameHours").value.trim(),
         score: Number(document.getElementById("gameScore").value || 8),
         coverUrl: document.getElementById("gameCoverUrl").value.trim(),
@@ -1913,6 +2131,7 @@
         highlights,
         featured: document.getElementById("gameFeatured").checked
       };
+      delete payload.coverImage;
 
       if (editingGameId) {
         const idx = state.games.findIndex((g) => g.id === editingGameId);
@@ -2001,15 +2220,9 @@
       if (!exigirPermissaoEscrita()) return;
       try {
         const parsed = JSON.parse(document.getElementById("jsonDumpArea").value);
-        if (!Array.isArray(parsed.games)) throw new Error("JSON deve conter o array 'games'.");
-        state = {
-          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
-          ...parsed,
-          yearBookStyles: {
-            ...DEFAULT_STATE.yearBookStyles,
-            ...(parsed.yearBookStyles || {})
-          }
-        };
+        if (!aplicarPayloadNoEstado(parsed)) {
+          throw new Error("JSON deve conter o array 'games'.");
+        }
         await persistirEstado();
         fecharModal("io-modal");
         mostrarToast("JSON importado e sincronizado!");
@@ -2028,16 +2241,19 @@
     (async function iniciar() {
       carregarEstadoLocal();
       aplicarEstadoAuthUI();
-      await carregarDoSupabase();
 
       if (supabaseClient) {
         const { data: { session } } = await supabaseClient.auth.getSession();
         currentSession = session;
         aplicarEstadoAuthUI();
 
-        supabaseClient.auth.onAuthStateChange((_event, sessionNext) => {
+        await carregarDoSupabase();
+        iniciarRealtimeSupabase();
+
+        supabaseClient.auth.onAuthStateChange(async (_event, sessionNext) => {
           currentSession = sessionNext;
           aplicarEstadoAuthUI();
+          await carregarDoSupabase();
         });
       }
     })();
