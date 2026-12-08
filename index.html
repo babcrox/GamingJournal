@@ -5317,6 +5317,7 @@
   // =========================================================================
   const SB_CONFIG_KEY = 'cozy_gaming_journal_sb_cfg_v1';
   const DEFAULT_SB_URL = 'https://adlvfbgbudbfomukhani.supabase.co';
+  const DEFAULT_SB_ANON_KEY = 'sb_publishable_hVTNjxEYLRCtsl-HZJSxuA_53-gQDyv';
   const FALLBACK_PIXEL_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="100"><rect width="100%" height="100%" fill="#0f131c"/><text x="80" y="54" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="11">IMAGEM BLOQUEADA</text></svg>'
   );
@@ -5436,9 +5437,13 @@
   // =========================================================================
   let sbConfig = (() => {
     try {
-      return JSON.parse(localStorage.getItem(SB_CONFIG_KEY)) || { url: DEFAULT_SB_URL, anonKey: '' };
+      const saved = JSON.parse(localStorage.getItem(SB_CONFIG_KEY));
+      return {
+        url: (saved && saved.url) || DEFAULT_SB_URL,
+        anonKey: (saved && saved.anonKey) || DEFAULT_SB_ANON_KEY
+      };
     } catch {
-      return { url: DEFAULT_SB_URL, anonKey: '' };
+      return { url: DEFAULT_SB_URL, anonKey: DEFAULT_SB_ANON_KEY };
     }
   })();
 
