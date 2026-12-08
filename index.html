@@ -2966,7 +2966,7 @@
       </div>
 
       <div class="header-actions">
-        <button class="btn btn-secondary btn-sm" id="headerAdminLoginBtn" title="Acesso administrativo (brunoborgescardoso@gmail.com)">
+        <button class="btn btn-secondary btn-sm" id="headerAdminLoginBtn" title="Acesso administrativo">
           🔐 Login Admin
         </button>
         <button class="btn btn-danger btn-sm admin-only" id="headerAdminLogoutBtn" style="display:none;" title="Encerrar sessão administrativa">
@@ -3197,44 +3197,24 @@
       </div>
 
       <div class="panel-box" style="border-color: var(--accent-primary);">
-        <h3>Acesso Administrativo & Cloud Save (Supabase)</h3>
+        <h3>Cloud Save (Supabase)</h3>
         <p style="font-size: 0.85rem; color: var(--ink-muted); margin-top: 4px; margin-bottom: 12px;">
-          Visitantes visualizam a biblioteca em modo leitura pública. Apenas o proprietário autenticado (<code>brunoborgescardoso@gmail.com</code>) pode criar, editar ou excluir registros.
+          Visitantes visualizam a biblioteca em modo leitura pública. Apenas o administrador autenticado pode criar, editar ou excluir registros. O login administrativo é feito pelo botão <strong>Login Admin</strong> no topo.
         </p>
 
         <div class="admin-only">
           <div class="form-group">
             <label for="sbUrlInput">Project URL</label>
-            <input type="url" id="sbUrlInput" placeholder="https://seu-projeto.supabase.co">
+            <input type="url" id="sbUrlInput" placeholder="https://seu-projeto.supabase.co" autocomplete="off">
           </div>
           <div class="form-group" style="margin-top: 10px;">
             <label for="sbAnonKeyInput">Publishable / Anon Key</label>
-            <input type="text" id="sbAnonKeyInput" placeholder="sb_publishable_... ou eyJ...">
+            <input type="text" id="sbAnonKeyInput" placeholder="sb_publishable_... ou eyJ..." autocomplete="off">
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
             <button type="button" class="btn btn-primary btn-sm" id="saveSbConfigBtn">Conectar Supabase</button>
             <button type="button" class="btn btn-secondary btn-sm" id="syncNowBtn">Sincronizar Agora</button>
           </div>
-          <hr style="border:none; border-top:1px dashed var(--border-soft); margin:16px 0;">
-        </div>
-
-        <div id="sbAuthLoggedOut">
-          <div style="font-size:0.82rem; font-weight:700; margin-bottom:8px; color:var(--accent-primary);">Login Exclusivo do Administrador</div>
-          <div class="form-group">
-            <input type="email" id="sbEmailInput" value="brunoborgescardoso@gmail.com" placeholder="E-mail do administrador">
-          </div>
-          <div class="form-group" style="margin-top:8px;">
-            <input type="password" id="sbPasswordInput" placeholder="Senha de administrador">
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
-            <button type="button" class="btn btn-primary btn-sm" id="sbLoginBtn">Entrar como Admin</button>
-          </div>
-        </div>
-
-        <div id="sbAuthLoggedIn" style="display:none; background:var(--bg-card); border:1px solid var(--border-soft); border-radius:10px; padding:12px;">
-          <div style="font-size:0.82rem; color:var(--ink-muted);">Sessão administrativa ativa:</div>
-          <div id="sbUserEmailDisplay" style="font-weight:700; color:var(--accent-primary); font-size:0.9rem; margin:4px 0 10px; word-break:break-all;"></div>
-          <button type="button" class="btn btn-danger btn-sm" id="sbLogoutBtn">Encerrar Sessão</button>
         </div>
 
         <div id="sbFeedbackMsg" style="font-size:0.8rem; margin-top:10px; color:var(--ink-muted);"></div>
@@ -3470,18 +3450,18 @@
     </div>
 
     <p style="font-size:0.88rem; color:var(--ink-muted); margin-bottom:16px;">
-      Apenas o proprietário (<strong>brunoborgescardoso@gmail.com</strong>) pode adicionar, editar ou excluir registros. Visitantes têm acesso livre para leitura.
+      Apenas o administrador autenticado pode adicionar, editar ou excluir registros. Visitantes têm acesso livre para leitura.
     </p>
 
-    <form id="adminLoginForm">
+    <form id="adminLoginForm" autocomplete="off">
       <div class="form-group">
         <label for="modalAdminEmail">E-mail do Administrador</label>
-        <input type="email" id="modalAdminEmail" value="brunoborgescardoso@gmail.com" required autocomplete="username">
+        <input type="email" id="modalAdminEmail" value="" placeholder="Digite o e-mail..." required autocomplete="off">
       </div>
 
       <div class="form-group" style="margin-top:12px;">
         <label for="modalAdminPassword">Senha</label>
-        <input type="password" id="modalAdminPassword" required placeholder="Digite sua senha..." autocomplete="current-password">
+        <input type="password" id="modalAdminPassword" value="" placeholder="Digite a senha..." required autocomplete="new-password">
       </div>
 
       <div id="modalLoginError" style="font-size:0.82rem; color:#ff6aa8; margin-top:10px; min-height:18px;"></div>
@@ -5548,29 +5528,40 @@
     );
   }
 
+  function clearLoginFields() {
+    const emailEl = document.getElementById('modalAdminEmail');
+    const passEl = document.getElementById('modalAdminPassword');
+    if (emailEl) emailEl.value = '';
+    if (passEl) passEl.value = '';
+  }
+
   function requireAdminAction(actionLabel = 'realizar alterações') {
     if (isAdminUser()) return true;
-    openAdminLoginModal(`Acesso restrito: faça login como administrador (${ADMIN_EMAIL}) para ${actionLabel}.`);
+    openAdminLoginModal(`Acesso restrito: faça login como administrador para ${actionLabel}.`);
     return false;
   }
 
   function openAdminLoginModal(noticeMsg = '') {
     const modal = document.getElementById('adminLoginModal');
     const errEl = document.getElementById('modalLoginError');
-    const passEl = document.getElementById('modalAdminPassword');
+    const emailEl = document.getElementById('modalAdminEmail');
+    clearLoginFields();
     if (errEl) {
       errEl.style.color = noticeMsg ? 'var(--accent-primary)' : '#ff6aa8';
       errEl.textContent = noticeMsg || '';
     }
-    if (passEl) passEl.value = '';
     if (modal) {
       modal.classList.add('open');
-      setTimeout(() => passEl && passEl.focus(), 60);
+      setTimeout(() => {
+        clearLoginFields();
+        emailEl && emailEl.focus();
+      }, 60);
     }
   }
 
   function closeAdminLoginModal() {
     const modal = document.getElementById('adminLoginModal');
+    clearLoginFields();
     if (modal) modal.classList.remove('open');
   }
   const FALLBACK_PIXEL_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
@@ -5745,9 +5736,6 @@
   }
 
   function updateSbAuthUI() {
-    const loggedOutBox = document.getElementById('sbAuthLoggedOut');
-    const loggedInBox = document.getElementById('sbAuthLoggedIn');
-    const emailDisp = document.getElementById('sbUserEmailDisplay');
     const accessPill = document.getElementById('accessModePill');
     const loginBtn = document.getElementById('headerAdminLoginBtn');
     const logoutBtn = document.getElementById('headerAdminLogoutBtn');
@@ -5759,7 +5747,7 @@
       if (adminActive) {
         accessPill.className = 'admin-active-pill';
         accessPill.textContent = '🛡️ Modo Admin';
-        accessPill.title = 'Sessão autenticada como proprietário (' + ADMIN_EMAIL + ')';
+        accessPill.title = 'Sessão administrativa ativa';
       } else {
         accessPill.className = 'read-only-pill';
         accessPill.textContent = '👁️ Modo Leitura';
@@ -5770,17 +5758,10 @@
     if (loginBtn) loginBtn.style.display = adminActive ? 'none' : 'inline-flex';
     if (logoutBtn) logoutBtn.style.display = adminActive ? 'inline-flex' : 'none';
 
-    if (loggedOutBox && loggedInBox) {
-      if (adminActive) {
-        loggedOutBox.style.display = 'none';
-        loggedInBox.style.display = 'block';
-        if (emailDisp) emailDisp.textContent = sbSession.user.email;
-        setCloudStatus('synced', 'Admin RLS Ativo');
-      } else {
-        loggedOutBox.style.display = 'block';
-        loggedInBox.style.display = 'none';
-        setCloudStatus(sbClient ? 'synced' : 'offline', sbClient ? 'Leitura Pública' : 'Local / Offline');
-      }
+    if (adminActive) {
+      setCloudStatus('synced', 'Admin RLS Ativo');
+    } else {
+      setCloudStatus(sbClient ? 'synced' : 'offline', sbClient ? 'Leitura Pública' : 'Local / Offline');
     }
 
     refreshCurrentActiveView();
@@ -5831,7 +5812,7 @@
           await sbClient.auth.signOut();
           sbSession = null;
           updateSbAuthUI();
-          setSbFeedback('Acesso negado: apenas ' + ADMIN_EMAIL + ' possui permissão de administrador.', true);
+          setSbFeedback('Acesso negado: usuário sem permissão de administrador.', true);
           return;
         }
         sbSession = session;
@@ -5984,7 +5965,7 @@
       return false;
     }
     if (email !== ADMIN_EMAIL) {
-      feedbackCallback('Acesso restrito: somente ' + ADMIN_EMAIL + ' pode autenticar como administrador.', true);
+      feedbackCallback('Acesso restrito: credenciais inválidas para administrador.', true);
       return false;
     }
     feedbackCallback('Autenticando administrador...', false);
@@ -6034,7 +6015,7 @@
 
     submitBtn.disabled = false;
     if (ok) {
-      document.getElementById('modalAdminPassword').value = '';
+      clearLoginFields();
       closeAdminLoginModal();
     }
   });
@@ -6058,16 +6039,7 @@
     await pushToSupabase();
   });
 
-  document.getElementById('sbLoginBtn').addEventListener('click', async () => {
-    const email = document.getElementById('sbEmailInput').value;
-    const password = document.getElementById('sbPasswordInput').value;
-    const ok = await performAdminLogin(email, password, setSbFeedback);
-    if (ok) {
-      document.getElementById('sbPasswordInput').value = '';
-    }
-  });
 
-  document.getElementById('sbLogoutBtn').addEventListener('click', performAdminLogout);
 
   // Sincroniza categorias já presentes em jogos existentes ao iniciar
   games.forEach(g => {
