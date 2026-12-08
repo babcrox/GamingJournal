@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     /* =====================================================================
        PALETA RETRO PIXEL ART & FIELD JOURNAL
@@ -216,27 +217,29 @@
       letter-spacing: 0.04em;
     }
 
-    .role-badge {
+    .auth-status-pill {
       font-family: 'Silkscreen', monospace;
-      font-size: 0.68rem;
+      font-size: 0.7rem;
       padding: 4px 9px;
       border-radius: 999px;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
       border: 1px solid var(--border-soft);
-    }
-
-    .role-badge.viewer {
-      background: rgba(148, 163, 184, 0.14);
+      background: var(--bg-paper-alt);
       color: var(--ink-muted);
-      border-color: rgba(148, 163, 184, 0.35);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .role-badge.admin {
-      background: rgba(250, 204, 21, 0.18);
+    .auth-status-pill.verified {
+      border-color: rgba(74, 222, 128, 0.55);
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ade80;
+    }
+
+    .auth-status-pill.guest {
+      border-color: rgba(250, 204, 21, 0.5);
+      background: rgba(250, 204, 21, 0.12);
       color: #fde047;
-      border-color: rgba(250, 204, 21, 0.65);
-      box-shadow: 0 0 10px rgba(250, 204, 21, 0.2);
     }
 
     .brand p {
@@ -285,19 +288,6 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
-    }
-
-    .admin-only {
-      display: none !important;
-    }
-
-    body.is-admin .admin-only {
-      display: inline-flex !important;
-    }
-
-    body.is-admin div.admin-only,
-    body.is-admin section.admin-only {
-      display: block !important;
     }
 
     /* Marcadores de Página */
@@ -2350,25 +2340,6 @@
       border: 1px solid rgba(255, 255, 255, 0.25);
     }
 
-    .readonly-notice-banner {
-      background: rgba(0, 229, 255, 0.08);
-      border: 1px dashed rgba(0, 229, 255, 0.45);
-      color: var(--ink-main);
-      padding: 12px 16px;
-      border-radius: 12px;
-      font-size: 0.86rem;
-      margin-bottom: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    body.is-admin .readonly-notice-banner {
-      display: none;
-    }
-
     /* Estado Vazio */
     .empty-state {
       text-align: center;
@@ -2399,7 +2370,7 @@
       font-size: 0.95rem;
     }
 
-    /* Modal de Cadastro / Edição / Login Admin */
+    /* Modal de Cadastro / Edição / Auth */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -2428,9 +2399,31 @@
       animation: popIn 0.2s ease;
     }
 
-    .modal-panel.admin-modal {
-      max-width: 440px;
-      margin-top: 60px;
+    .auth-modal-panel {
+      max-width: 460px;
+      margin-top: 32px;
+    }
+
+    .auth-feedback {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      display: none;
+    }
+
+    .auth-feedback.error {
+      display: block;
+      background: rgba(255, 42, 133, 0.16);
+      border: 1px solid rgba(255, 42, 133, 0.45);
+      color: #ff85b8;
+    }
+
+    .auth-feedback.success {
+      display: block;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      color: #4ade80;
     }
 
     @keyframes popIn {
@@ -2487,6 +2480,7 @@
     }
 
     input[type="text"],
+    input[type="email"],
     input[type="password"],
     input[type="number"],
     input[type="url"],
@@ -2714,6 +2708,9 @@
       flex-wrap: wrap;
     }
 
+    /* =====================================================================
+       RESPONSIVIDADE COMPLETA PARA TABLETS E CELULARES (SEM QUEBRAR IMAGENS)
+       ===================================================================== */
     @media (max-width: 1024px) {
       .filter-bar {
         grid-template-columns: repeat(3, 1fr);
@@ -2856,14 +2853,14 @@
           <h1>
             <span id="journalTitleDisplay">GAMER'S JOURNAL</span>
             <span class="save-slot-tag">SAVE SLOT 01</span>
-            <span class="role-badge viewer" id="roleBadge">Modo Leitura</span>
+            <span class="auth-status-pill guest" id="authStatusPill" title="Estado da sessão Supabase Auth">Visitante</span>
           </h1>
           <p id="journalSubtitleDisplay">Biblioteca de volumes anuais, capas colecionáveis e platinas</p>
         </div>
       </div>
 
       <!-- HUD Gamer -->
-      <div class="gamer-hud-strip" id="gamerHud" title="Progresso de jogador">
+      <div class="gamer-hud-strip" id="gamerHud" title="Seu progresso de jogador">
         <span class="hud-pill" id="hudLevel">LVL 1</span>
         <div class="hud-xp-bar"><div class="hud-xp-fill" id="hudXpFill" style="width: 10%"></div></div>
         <span class="hud-pill" id="hudPlatsWrap"></span>
@@ -2871,14 +2868,14 @@
       </div>
 
       <div class="header-actions">
-        <button class="btn btn-secondary admin-only" id="loadDemoBtn" title="Carregar exemplos ilustrativos">
+        <button class="btn btn-secondary" id="authActionBtn" title="Entrar ou encerrar sessão no Supabase">
+          Entrar
+        </button>
+        <button class="btn btn-secondary" id="loadDemoBtn" title="Carregar exemplos ilustrativos">
           <span id="demoBtnIcon"></span> Exemplos
         </button>
-        <button class="btn btn-primary admin-only" id="openModalBtn">
+        <button class="btn btn-primary" id="openModalBtn">
           <span id="addBtnIcon"></span> Novo Registro
-        </button>
-        <button class="btn btn-secondary btn-sm" id="adminAuthBtn" title="Entrar como Administrador">
-          🔒 Admin
         </button>
       </div>
     </div>
@@ -2901,20 +2898,15 @@
   </nav>
 
   <main>
-    <div class="readonly-notice-banner" id="readonlyBanner">
-      <span>👁️ <strong>Visualização aberta (Somente Leitura):</strong> visitantes podem explorar os volumes, notas e screenshots, mas não podem adicionar, alterar ou excluir registros nem realizar backup.</span>
-      <button class="btn btn-secondary btn-sm" onclick="openAdminModal()">Entrar como Admin</button>
-    </div>
-
     <!-- VISÃO 1A: ESTANTE DE LIVROS POR ANO -->
     <section id="viewBookshelf">
       <div class="library-header-bar">
         <div>
           <h2><span id="shelfHeaderIcon"></span> Estante de Volumes Anuais</h2>
-          <p style="color: var(--ink-muted); font-size: 0.9rem;">Cada ano possui uma edição de capa exclusiva. Clique em um livro para abrir os jogos daquela temporada.</p>
+          <p style="color: var(--ink-muted); font-size: 0.9rem;">Cada ano possui uma edição de capa exclusiva. Clique em um livro para abrir os jogos daquela temporada ou troque o estilo da encadernação.</p>
         </div>
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <button class="btn btn-secondary btn-sm admin-only" id="createNewYearBtn">+ Novo Livro (Ano)</button>
+          <button class="btn btn-secondary btn-sm" id="createNewYearBtn">+ Novo Livro (Ano)</button>
           <span class="counter-pill" id="bookshelfCount">0 volumes</span>
         </div>
       </div>
@@ -2925,7 +2917,7 @@
         <div class="emoji" id="emptyLibraryIcons"></div>
         <h3>Sua estante ainda não possui volumes</h3>
         <p>Adicione seu primeiro jogo concluído ou platinado para criar automaticamente o livro do ano correspondente.</p>
-        <button class="btn btn-primary admin-only" onclick="openModal()">+ Criar primeiro registro</button>
+        <button class="btn btn-primary" onclick="openModal()">+ Criar primeiro registro</button>
       </div>
     </section>
 
@@ -2991,7 +2983,7 @@
         <div class="emoji" id="emptyCatalogIcons"></div>
         <h3 id="emptyTitle">Nenhum jogo encontrado</h3>
         <p id="emptyDesc">Adicione um jogo ou ajuste os filtros acima.</p>
-        <button class="btn btn-primary admin-only" id="emptyAddBtn">+ Adicionar jogo</button>
+        <button class="btn btn-primary" id="emptyAddBtn">+ Adicionar jogo</button>
       </div>
     </section>
 
@@ -3079,52 +3071,60 @@
             <label for="customSubtitleInput">Subtítulo / Frase</label>
             <input type="text" id="customSubtitleInput" placeholder="Ex: Biblioteca de volumes anuais, capas colecionáveis e platinas">
           </div>
-          <button class="btn btn-primary admin-only" id="saveSettingsBtn" style="margin-top: 16px;">Salvar Aparência</button>
-          <p class="readonly-hint" style="font-size: 0.8rem; color: var(--ink-muted); margin-top: 12px;">
-            Apenas o administrador pode salvar alterações permanentes de aparência.
-          </p>
+          <button class="btn btn-primary" id="saveSettingsBtn" style="margin-top: 16px;">Salvar Aparência</button>
         </div>
 
         <div class="panel-box">
           <h3>Memory Card / Backup (JSON)</h3>
           <p style="font-size: 0.88rem; color: var(--ink-muted); margin-top: 4px; margin-bottom: 16px;">
-            Função exclusiva do administrador. Exporte ou restaure seu arquivo .json para backup ou transferência entre dispositivos.
+            Os dados ficam salvos localmente no navegador. Exporte seu arquivo .json para fazer backup ou transferir entre dispositivos.
           </p>
-          <div class="admin-only" style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
             <button class="btn btn-primary" id="exportJsonBtn">Exportar Save (.json)</button>
             <label class="btn btn-secondary" style="cursor: pointer;">
               Carregar Save (.json)
               <input type="file" id="importJsonInput" accept=".json" hidden>
             </label>
           </div>
-          <div class="readonly-hint" style="background: var(--bg-paper-alt); border: 1px solid var(--border-soft); border-radius: 10px; padding: 12px; font-size: 0.82rem; color: var(--ink-muted);">
-            🔒 <strong>Acesso restrito ao Admin:</strong> exportar e carregar backups (.json) só ficam disponíveis quando autenticado como administrador.
-          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- MODAL LOGIN ADMIN -->
-  <div class="modal-backdrop" id="adminModal">
-    <div class="modal-panel admin-modal">
+  <!-- MODAL AUTENTICAÇÃO SUPABASE -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-panel auth-modal-panel">
       <div class="modal-header">
-        <h2 style="font-size: 1.2rem;">Acesso do Administrador</h2>
-        <button class="close-btn" id="closeAdminModalBtn" title="Fechar">✕</button>
+        <h2 id="authModalTitle">Autenticação Supabase</h2>
+        <button class="close-btn" id="closeAuthModalBtn" title="Fechar">✕</button>
       </div>
-      <form id="adminLoginForm">
-        <p style="font-size: 0.86rem; color: var(--ink-muted); margin-bottom: 14px;">
-          Entre com sua senha de administrador para habilitar criação, edição, exclusão e backup (.json).
-        </p>
+
+      <p style="font-size: 0.86rem; color: var(--ink-muted); margin-bottom: 16px;">
+        A sessão e as permissões de escrita são sempre validadas diretamente no servidor Supabase Auth.
+      </p>
+
+      <div id="authSessionBox" style="display: none; background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 10px; padding: 14px; margin-bottom: 14px;">
+        <div style="font-size: 0.82rem; color: var(--ink-muted);">Usuário autenticado no Supabase:</div>
+        <div id="authUserEmailDisplay" style="font-weight: 700; color: var(--accent-primary); margin: 4px 0 10px; word-break: break-all;"></div>
+        <button type="button" class="btn btn-danger btn-sm" id="signOutBtn">Encerrar Sessão</button>
+      </div>
+
+      <form id="authLoginForm">
         <div class="form-group">
-          <label for="adminPassInput">Senha de Administrador</label>
-          <input type="password" id="adminPassInput" required placeholder="Digite a senha...">
+          <label for="authEmailInput">E-mail</label>
+          <input type="email" id="authEmailInput" required autocomplete="email" placeholder="seu-email@dominio.com">
         </div>
-        <div class="form-actions" style="margin-top: 18px; padding-top: 14px;">
-          <button type="button" class="btn btn-secondary btn-sm" id="changeAdminPassBtn">Alterar Senha</button>
-          <button type="submit" class="btn btn-primary btn-sm">Entrar como Admin</button>
+        <div class="form-group" style="margin-top: 12px;">
+          <label for="authPasswordInput">Senha</label>
+          <input type="password" id="authPasswordInput" required autocomplete="current-password" placeholder="••••••••">
+        </div>
+        <div class="form-actions" style="justify-content: space-between; margin-top: 18px; padding-top: 14px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="sendMagicLinkBtn">Enviar Magic Link</button>
+          <button type="submit" class="btn btn-primary" id="signInSubmitBtn">Entrar</button>
         </div>
       </form>
+
+      <div class="auth-feedback" id="authFeedback"></div>
     </div>
   </div>
 
@@ -3346,11 +3346,25 @@
   </div>
 
   <script>
+    const SUPABASE_URL = 'https://adlvfbgbudbfomukhani.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFkbHZmYmdidWRiZm9tdWtoYW5pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ0NTEyNjQsImV4cCI6MjA4MDAyNzI2NH0.G0_bT9sD7d0p3Z7k6x4G8d8s2Y1z9W0v3C5x7B2n4M';
+    const SUPABASE_TABLE = 'game_libraries';
+
+    const supabaseClient = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true
+          }
+        })
+      : null;
+
+    let currentSupabaseSession = null;
+    let pendingProtectedAction = null;
+
     const STORAGE_KEY = 'cozy_gaming_journal_v1';
     const SETTINGS_KEY = 'cozy_gaming_journal_settings_v1';
-    const ADMIN_AUTH_KEY = 'cozy_gaming_journal_admin_session_v1';
-    const ADMIN_HASH_KEY = 'cozy_gaming_journal_admin_hash_v1';
-    const DEFAULT_ADMIN_PASS = 'admin123';
 
     const DEFAULT_CATEGORIES = [
       'RPG',
@@ -3385,118 +3399,266 @@
     if (!settings.catalogViewMode) settings.catalogViewMode = 'detailed';
 
     // =========================================================================
-    // CONTROLE DE ACESSO: SOMENTE LEITURA PARA VISITANTES / EXCLUSIVO ADMIN
+    // AUTENTICAÇÃO E VALIDAÇÃO SEMPRE NO SUPABASE
     // =========================================================================
-    let isAdmin = sessionStorage.getItem(ADMIN_AUTH_KEY) === 'true';
+    const authModal = document.getElementById('authModal');
+    const authLoginForm = document.getElementById('authLoginForm');
+    const authFeedback = document.getElementById('authFeedback');
 
-    function simpleHash(str) {
-      let h = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
+    function setAuthFeedback(message, type = '') {
+      authFeedback.className = 'auth-feedback';
+      if (!message) {
+        authFeedback.textContent = '';
+        return;
       }
-      return (h >>> 0).toString(16);
+      authFeedback.textContent = message;
+      if (type) authFeedback.classList.add(type);
     }
 
-    function getAdminPassHash() {
-      const saved = localStorage.getItem(ADMIN_HASH_KEY);
-      if (saved) return saved;
-      const defaultHash = simpleHash(DEFAULT_ADMIN_PASS);
-      localStorage.setItem(ADMIN_HASH_KEY, defaultHash);
-      return defaultHash;
+    function openAuthModal(message = '') {
+      setAuthFeedback(message, message ? 'error' : '');
+      syncAuthUI();
+      authModal.classList.add('open');
     }
 
-    function requireAdmin(actionLabel = 'realizar esta ação') {
-      if (isAdmin) return true;
-      openAdminModal();
-      return false;
+    function closeAuthModal() {
+      authModal.classList.remove('open');
+      setAuthFeedback('');
     }
 
-    function syncRoleUI() {
-      document.body.classList.toggle('is-admin', isAdmin);
-      const badge = document.getElementById('roleBadge');
-      const authBtn = document.getElementById('adminAuthBtn');
-      const readonlyHints = document.querySelectorAll('.readonly-hint');
+    function syncAuthUI() {
+      const pill = document.getElementById('authStatusPill');
+      const actionBtn = document.getElementById('authActionBtn');
+      const sessionBox = document.getElementById('authSessionBox');
+      const emailDisplay = document.getElementById('authUserEmailDisplay');
+      const user = currentSupabaseSession?.user || null;
 
-      if (isAdmin) {
-        badge.textContent = 'Modo Admin';
-        badge.className = 'role-badge admin';
-        authBtn.textContent = '🔓 Sair Admin';
-        authBtn.title = 'Sair do modo administrador (voltar para somente leitura)';
-        readonlyHints.forEach(el => el.style.display = 'none');
+      if (user) {
+        pill.className = 'auth-status-pill verified';
+        pill.textContent = user.email ? `Supabase • ${user.email}` : 'Supabase • Autenticado';
+        actionBtn.textContent = 'Conta';
+        sessionBox.style.display = 'block';
+        emailDisplay.textContent = user.email || user.id;
+        authLoginForm.style.display = 'none';
       } else {
-        badge.textContent = 'Modo Leitura';
-        badge.className = 'role-badge viewer';
-        authBtn.textContent = '🔒 Admin';
-        authBtn.title = 'Entrar como administrador';
-        readonlyHints.forEach(el => el.style.display = 'block');
+        pill.className = 'auth-status-pill guest';
+        pill.textContent = 'Somente Leitura';
+        actionBtn.textContent = 'Entrar';
+        sessionBox.style.display = 'none';
+        emailDisplay.textContent = '';
+        authLoginForm.style.display = 'block';
+      }
+    }
+
+    async function verifySupabaseSession() {
+      if (!supabaseClient) {
+        currentSupabaseSession = null;
+        syncAuthUI();
+        return null;
+      }
+      const { data: { session }, error } = await supabaseClient.auth.getSession();
+      if (error || !session) {
+        currentSupabaseSession = null;
+        syncAuthUI();
+        return null;
+      }
+      const { data: { user }, error: userError } = await supabaseClient.auth.getUser(session.access_token);
+      if (userError || !user) {
+        currentSupabaseSession = null;
+        syncAuthUI();
+        return null;
+      }
+      currentSupabaseSession = { ...session, user };
+      syncAuthUI();
+      return currentSupabaseSession;
+    }
+
+    async function requireSupabaseAuth(actionFn, promptMsg = 'Faça login no Supabase para criar, editar ou alterar registros.') {
+      const verifiedSession = await verifySupabaseSession();
+      if (verifiedSession && verifiedSession.user) {
+        return await actionFn(verifiedSession);
+      }
+      pendingProtectedAction = actionFn;
+      openAuthModal(promptMsg);
+      return null;
+    }
+
+    async function fetchGamesFromSupabase() {
+      if (!supabaseClient) return;
+      const { data, error } = await supabaseClient
+        .from(SUPABASE_TABLE)
+        .select('*')
+        .order('id', { ascending: false });
+
+      if (error) {
+        console.warn('Leitura Supabase:', error.message);
+        return;
       }
 
+      if (Array.isArray(data) && data.length > 0) {
+        games = data.map(row => {
+          const payload = row.data && typeof row.data === 'object' ? row.data : row;
+          return {
+            id: row.id ?? payload.id ?? Date.now(),
+            title: payload.title || row.title || '',
+            genre: payload.genre || row.genre || 'Aventura',
+            year: Number(payload.year || row.year || new Date().getFullYear()),
+            platform: payload.platform || row.platform || 'PC',
+            status: payload.status || row.status || 'Jogando',
+            hoursPlayed: payload.hoursPlayed ?? row.hours_played ?? null,
+            verdict: payload.verdict || row.verdict || 'Amei demais 🔥',
+            coverPreset: payload.coverPreset || 'auto',
+            coverImage: payload.coverImage || '',
+            difficulty: payload.difficulty ?? 3,
+            finalScore: payload.finalScore ?? 8.5,
+            extraScores: payload.extraScores || {},
+            liked: payload.liked || '',
+            disliked: payload.disliked || '',
+            notes: payload.notes || '',
+            screenshots: Array.isArray(payload.screenshots) ? payload.screenshots : [],
+            createdAt: payload.createdAt || row.created_at || new Date().toISOString()
+          };
+        });
+        saveGames();
+        games.forEach(g => {
+          if (g.genre) registerPersistentCategory(g.genre);
+          if (g.platform) registerPersistentPlatform(g.platform);
+        });
+        renderCurrentActiveView();
+      }
+    }
+
+    async function persistGameToSupabase(gameObj, mode = 'upsert') {
+      if (!supabaseClient) return;
+      const session = await verifySupabaseSession();
+      if (!session || !session.user) {
+        throw new Error('Sessão Supabase inválida ou expirada.');
+      }
+
+      if (mode === 'delete') {
+        const { error } = await supabaseClient
+          .from(SUPABASE_TABLE)
+          .delete()
+          .eq('id', gameObj.id);
+        if (error) throw error;
+        return;
+      }
+
+      const rowPayload = {
+        id: gameObj.id,
+        user_id: session.user.id,
+        title: gameObj.title,
+        genre: gameObj.genre,
+        year: Number(gameObj.year),
+        platform: gameObj.platform,
+        status: gameObj.status,
+        data: gameObj
+      };
+
+      const { error } = await supabaseClient
+        .from(SUPABASE_TABLE)
+        .upsert(rowPayload, { onConflict: 'id' });
+
+      if (error) throw error;
+    }
+
+    function renderCurrentActiveView() {
+      updateNavBadges();
+      updateGamerHud();
       if (activeDetailId !== null) {
         openGameDetail(activeDetailId);
-      }
-      if (currentView === 'diary') {
+      } else if (currentView === 'diary') {
         if (selectedBookYear !== null) renderGames();
         else renderBookshelf();
       } else if (currentView === 'backlog') {
         renderGames();
+      } else if (currentView === 'recap') {
+        renderRecap();
       }
     }
 
-    function openAdminModal() {
-      document.getElementById('adminPassInput').value = '';
-      document.getElementById('adminModal').classList.add('open');
-      setTimeout(() => document.getElementById('adminPassInput').focus(), 50);
-    }
-
-    function closeAdminModal() {
-      document.getElementById('adminModal').classList.remove('open');
-    }
-
-    document.getElementById('adminAuthBtn').addEventListener('click', () => {
-      if (isAdmin) {
-        isAdmin = false;
-        sessionStorage.removeItem(ADMIN_AUTH_KEY);
-        syncRoleUI();
-      } else {
-        openAdminModal();
-      }
+    document.getElementById('authActionBtn').addEventListener('click', async () => {
+      await verifySupabaseSession();
+      openAuthModal('');
     });
 
-    document.getElementById('closeAdminModalBtn').addEventListener('click', closeAdminModal);
+    document.getElementById('closeAuthModalBtn').addEventListener('click', closeAuthModal);
 
-    document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+    authLoginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const inputPass = document.getElementById('adminPassInput').value;
-      if (simpleHash(inputPass) === getAdminPassHash()) {
-        isAdmin = true;
-        sessionStorage.setItem(ADMIN_AUTH_KEY, 'true');
-        closeAdminModal();
-        syncRoleUI();
+      if (!supabaseClient) {
+        setAuthFeedback('Cliente Supabase não inicializado.', 'error');
+        return;
+      }
+      const email = document.getElementById('authEmailInput').value.trim();
+      const password = document.getElementById('authPasswordInput').value;
+      const submitBtn = document.getElementById('signInSubmitBtn');
+      submitBtn.disabled = true;
+      setAuthFeedback('Validando credenciais no Supabase...', '');
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      submitBtn.disabled = false;
+
+      if (error) {
+        setAuthFeedback(`Falha na autenticação: ${error.message}`, 'error');
+        return;
+      }
+
+      currentSupabaseSession = data.session;
+      syncAuthUI();
+      setAuthFeedback('Autenticado com sucesso no Supabase.', 'success');
+      await fetchGamesFromSupabase();
+
+      const actionToRun = pendingProtectedAction;
+      pendingProtectedAction = null;
+      setTimeout(async () => {
+        closeAuthModal();
+        if (typeof actionToRun === 'function') {
+          await actionToRun(currentSupabaseSession);
+        }
+      }, 350);
+    });
+
+    document.getElementById('sendMagicLinkBtn').addEventListener('click', async () => {
+      if (!supabaseClient) return;
+      const email = document.getElementById('authEmailInput').value.trim();
+      if (!email) {
+        setAuthFeedback('Informe seu e-mail para receber o link de acesso.', 'error');
+        return;
+      }
+      const { error } = await supabaseClient.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: window.location.href }
+      });
+      if (error) {
+        setAuthFeedback(`Erro ao enviar link: ${error.message}`, 'error');
       } else {
-        alert('Senha de administrador incorreta.');
+        setAuthFeedback('Link de acesso enviado para o seu e-mail.', 'success');
       }
     });
 
-    document.getElementById('changeAdminPassBtn').addEventListener('click', () => {
-      const currentPass = prompt('Digite a senha atual de administrador:');
-      if (currentPass === null) return;
-      if (simpleHash(currentPass) !== getAdminPassHash()) {
-        alert('Senha atual incorreta.');
-        return;
+    document.getElementById('signOutBtn').addEventListener('click', async () => {
+      if (supabaseClient) {
+        await supabaseClient.auth.signOut();
       }
-      const nextPass = prompt('Digite a nova senha de administrador (mínimo 4 caracteres):');
-      if (!nextPass || nextPass.trim().length < 4) {
-        alert('A nova senha deve ter pelo menos 4 caracteres.');
-        return;
-      }
-      localStorage.setItem(ADMIN_HASH_KEY, simpleHash(nextPass.trim()));
-      isAdmin = true;
-      sessionStorage.setItem(ADMIN_AUTH_KEY, 'true');
-      closeAdminModal();
-      syncRoleUI();
-      alert('Senha de administrador atualizada com sucesso!');
+      currentSupabaseSession = null;
+      pendingProtectedAction = null;
+      syncAuthUI();
+      setAuthFeedback('Sessão encerrada.', 'success');
+      setTimeout(closeAuthModal, 350);
     });
+
+    if (supabaseClient) {
+      supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+        if (session) {
+          const verified = await verifySupabaseSession();
+          if (verified) await fetchGamesFromSupabase();
+        } else {
+          currentSupabaseSession = null;
+          syncAuthUI();
+        }
+      });
+    }
 
     // =========================================================================
     // GERENCIAMENTO PERSISTENTE DE CATEGORIAS E PLATAFORMAS
@@ -3514,7 +3676,6 @@
     }
 
     function registerPersistentCategory(categoryName) {
-      if (!isAdmin) return;
       const clean = (categoryName || '').trim();
       if (!clean) return;
       const all = getAllCategories();
@@ -3522,7 +3683,7 @@
         settings.customCategories.push(clean);
         saveSettings();
       } else if (!DEFAULT_CATEGORIES.some(c => c.toLowerCase() === clean.toLowerCase()) &&
-          !settings.customCategories.some(c => c.toLowerCase() === clean.toLowerCase())) {
+                 !settings.customCategories.some(c => c.toLowerCase() === clean.toLowerCase())) {
         settings.customCategories.push(clean);
         saveSettings();
       }
@@ -3541,7 +3702,6 @@
     }
 
     function registerPersistentPlatform(platformName) {
-      if (!isAdmin) return;
       const clean = (platformName || '').trim();
       if (!clean) return;
       if (!DEFAULT_PLATFORMS.some(p => p.toLowerCase() === clean.toLowerCase()) &&
@@ -3748,10 +3908,10 @@
     // =========================================================================
     const COVER_THEMES = {
       fantasy: { bg1: '#1e1035', bg2: '#3b0764', accent: '#facc15', secondary: '#e879f9', label: 'FANTASY RPG' },
-      cyber:   { bg1: '#09192f', bg2: '#0f172a', accent: '#00e5ff', secondary: '#ff2a85', label: 'CYBER EDITION' },
-      souls:   { bg1: '#1c1917', bg2: '#09090b', accent: '#f97316', secondary: '#a8a29e', label: 'DARK EDITION' },
+      cyber: { bg1: '#09192f', bg2: '#0f172a', accent: '#00e5ff', secondary: '#ff2a85', label: 'CYBER EDITION' },
+      souls: { bg1: '#1c1917', bg2: '#09090b', accent: '#f97316', secondary: '#a8a29e', label: 'DARK EDITION' },
       adventure:{ bg1: '#064e3b', bg2: '#022c22', accent: '#34d399', secondary: '#fde047', label: 'ADVENTURE' },
-      action:  { bg1: '#450a0a', bg2: '#1f0707', accent: '#ef4444', secondary: '#facc15', label: 'ACTION PACK' }
+      action: { bg1: '#450a0a', bg2: '#1f0707', accent: '#ef4444', secondary: '#facc15', label: 'ACTION PACK' }
     };
 
     function resolveCoverPreset(preset, genre) {
@@ -3844,12 +4004,12 @@
     // MODELOS DISTINTOS DE CAPA PARA CADA LIVRO (ANO) NA ESTANTE
     // =========================================================================
     const BOOK_COVER_MODELS = [
-      { id: 'arcane',    name: 'Grimório Arcano',      cssClass: 'book-style-arcane',    emblem: () => PIXEL_ICONS.grimoireBrand(30) },
-      { id: 'knight',    name: 'Tomo do Cavaleiro',    cssClass: 'book-style-knight',    emblem: () => PIXEL_ICONS.trophy(30) },
-      { id: 'cyber',     name: 'Manual Cyber-Tech',    cssClass: 'book-style-cyber',     emblem: () => PIXEL_ICONS.gameplay(30) },
-      { id: 'explorer',  name: 'Diário do Explorador', cssClass: 'book-style-explorer',  emblem: () => PIXEL_ICONS.story(30) },
-      { id: 'celestial', name: 'Crônicas Celestiais',  cssClass: 'book-style-celestial', emblem: () => PIXEL_ICONS.gem(30) },
-      { id: 'soulslike', name: 'Edição Obsidiana',     cssClass: 'book-style-soulslike', emblem: () => PIXEL_ICONS.skull(30, true) }
+      { id: 'arcane', name: 'Grimório Arcano', cssClass: 'book-style-arcane', emblem: () => PIXEL_ICONS.grimoireBrand(30) },
+      { id: 'knight', name: 'Tomo do Cavaleiro', cssClass: 'book-style-knight', emblem: () => PIXEL_ICONS.trophy(30) },
+      { id: 'cyber', name: 'Manual Cyber-Tech', cssClass: 'book-style-cyber', emblem: () => PIXEL_ICONS.gameplay(30) },
+      { id: 'explorer', name: 'Diário do Explorador', cssClass: 'book-style-explorer', emblem: () => PIXEL_ICONS.story(30) },
+      { id: 'celestial', name: 'Crônicas Celestiais', cssClass: 'book-style-celestial', emblem: () => PIXEL_ICONS.gem(30) },
+      { id: 'soulslike', name: 'Edição Obsidiana', cssClass: 'book-style-soulslike', emblem: () => PIXEL_ICONS.skull(30, true) }
     ];
 
     function getBookModelForYear(year) {
@@ -3863,10 +4023,6 @@
     }
 
     window.changeYearBookStyle = (year, modelId) => {
-      if (!requireAdmin('alterar a encadernação do livro')) {
-        renderBookshelf();
-        return;
-      }
       settings.yearStyles[String(year)] = modelId;
       saveSettings();
       renderBookshelf();
@@ -3933,7 +4089,7 @@
     // =========================================================================
     function setCatalogViewMode(mode) {
       settings.catalogViewMode = mode === 'compact' ? 'compact' : 'detailed';
-      if (isAdmin) saveSettings();
+      saveSettings();
       syncViewModeUI();
       renderGames();
     }
@@ -3970,10 +4126,10 @@
     function getScoreRankInfo(val) {
       const n = Number(val) || 0;
       if (n >= 9.5) return { rank: 'S+', label: 'Obra-Prima' };
-      if (n >= 8.5) return { rank: 'S',  label: 'Excelente' };
-      if (n >= 7.5) return { rank: 'A',  label: 'Muito Bom' };
-      if (n >= 6.0) return { rank: 'B',  label: 'Bom' };
-      if (n >= 4.0) return { rank: 'C',  label: 'Mediano' };
+      if (n >= 8.5) return { rank: 'S', label: 'Excelente' };
+      if (n >= 7.5) return { rank: 'A', label: 'Muito Bom' };
+      if (n >= 6.0) return { rank: 'B', label: 'Bom' };
+      if (n >= 4.0) return { rank: 'C', label: 'Mediano' };
       return { rank: 'D', label: 'Fraco' };
     }
 
@@ -4038,9 +4194,9 @@
     window.setFinalScoreHud = setFinalScoreHud;
 
     const ATTR_CONFIG = {
-      gameplay:   { inputId: 'scoreGameplay',   iconFn: PIXEL_ICONS.gameplay },
-      story:      { inputId: 'scoreStory',      iconFn: PIXEL_ICONS.story },
-      art:        { inputId: 'scoreArt',        iconFn: PIXEL_ICONS.art },
+      gameplay: { inputId: 'scoreGameplay', iconFn: PIXEL_ICONS.gameplay },
+      story: { inputId: 'scoreStory', iconFn: PIXEL_ICONS.story },
+      art: { inputId: 'scoreArt', iconFn: PIXEL_ICONS.art },
       soundtrack: { inputId: 'scoreSoundtrack', iconFn: PIXEL_ICONS.soundtrack }
     };
 
@@ -4099,13 +4255,12 @@
     document.querySelectorAll('.theme-option').forEach(el => {
       el.addEventListener('click', () => {
         settings.theme = el.dataset.themeChoice;
-        if (isAdmin) saveSettings();
+        saveSettings();
         applySettings();
       });
     });
 
     document.getElementById('saveSettingsBtn').addEventListener('click', () => {
-      if (!requireAdmin('salvar a aparência do diário')) return;
       settings.title = document.getElementById('customTitleInput').value.trim() || "GAMER'S JOURNAL";
       settings.subtitle = document.getElementById('customSubtitleInput').value.trim() || 'Biblioteca de volumes anuais, capas colecionáveis e platinas';
       saveSettings();
@@ -4114,7 +4269,6 @@
     });
 
     function saveSettings() {
-      if (!isAdmin) return;
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
     }
 
@@ -4154,7 +4308,6 @@
         renderRecap();
       } else if (view === 'settings') {
         viewSettings.style.display = 'block';
-        syncRoleUI();
       }
     }
 
@@ -4170,19 +4323,20 @@
     });
 
     document.getElementById('createNewYearBtn').addEventListener('click', () => {
-      if (!requireAdmin('criar um novo livro na estante')) return;
-      const inputYear = prompt('Digite o ano do novo livro para adicionar à estante (ex: 2024, 2027):', String(new Date().getFullYear()));
-      if (!inputYear) return;
-      const y = Number(inputYear.trim());
-      if (isNaN(y) || y < 1980 || y > 2099) {
-        alert('Por favor, informe um ano válido entre 1980 e 2099.');
-        return;
-      }
-      if (!settings.customYears.includes(y)) {
-        settings.customYears.push(y);
-        saveSettings();
-      }
-      renderBookshelf();
+      requireSupabaseAuth(async () => {
+        const inputYear = prompt('Digite o ano do novo livro para adicionar à estante (ex: 2024, 2027):', String(new Date().getFullYear()));
+        if (!inputYear) return;
+        const y = Number(inputYear.trim());
+        if (isNaN(y) || y < 1980 || y > 2099) {
+          alert('Por favor, informe um ano válido entre 1980 e 2099.');
+          return;
+        }
+        if (!settings.customYears.includes(y)) {
+          settings.customYears.push(y);
+          saveSettings();
+        }
+        renderBookshelf();
+      }, 'Autentique-se no Supabase para criar um novo volume na estante.');
     });
 
     function renderBookshelf() {
@@ -4233,7 +4387,7 @@
                ${coverThumbs.map(src => `<div class="book-cover-thumb"><img src="${src}" alt="Jogo ${year}"></div>`).join('')}
              </div>`
           : `<div style="height:76px; display:grid; place-items:center; border:1px dashed rgba(255,255,255,0.28); border-radius:8px; margin:10px 0; color:rgba(255,255,255,0.68); font-size:0.78rem; position:relative; z-index:4;">
-               Volume vazio — clique para visualizar
+               Volume vazio — clique para registrar jogos
              </div>`;
 
         const styleOptionsHtml = BOOK_COVER_MODELS.map(m =>
@@ -4248,9 +4402,9 @@
             <div>
               <div class="book-volume-top">
                 <span class="book-vol-tag">VOL. ${volNum}</span>
-                ${isAdmin ? `<select class="book-style-switcher" onclick="event.stopPropagation()" onchange="changeYearBookStyle(${year}, this.value)" title="Trocar modelo de capa deste livro">
+                <select class="book-style-switcher" onclick="event.stopPropagation()" onchange="changeYearBookStyle(${year}, this.value)" title="Trocar modelo de capa deste livro">
                   ${styleOptionsHtml}
-                </select>` : ''}
+                </select>
               </div>
 
               <div class="book-emblem-row">
@@ -4337,7 +4491,6 @@
     });
 
     document.getElementById('coverFileInput').addEventListener('change', async (e) => {
-      if (!isAdmin) return;
       const file = e.target.files[0];
       if (!file) return;
       currentCoverDataUrl = await compressImage(file, 480, 0.82);
@@ -4354,74 +4507,75 @@
     });
 
     function openModal(gameToEdit = null) {
-      if (!requireAdmin('criar ou editar registros')) return;
-      gameForm.reset();
-      document.getElementById('customPlatform').style.display = 'none';
-      document.getElementById('customGenre').style.display = 'none';
-      currentCoverDataUrl = '';
+      requireSupabaseAuth(async () => {
+        gameForm.reset();
+        document.getElementById('customPlatform').style.display = 'none';
+        document.getElementById('customGenre').style.display = 'none';
+        currentCoverDataUrl = '';
 
-      populateModalSelectOptions();
+        populateModalSelectOptions();
 
-      if (gameToEdit) {
-        document.getElementById('modalFormTitle').textContent = `Editar Registro: ${gameToEdit.title}`;
-        document.getElementById('submitGameBtn').textContent = 'Salvar Alterações';
-        document.getElementById('editingGameId').value = gameToEdit.id;
-        document.getElementById('title').value = gameToEdit.title;
-        document.getElementById('year').value = gameToEdit.year;
-        document.getElementById('status').value = gameToEdit.status;
-        document.getElementById('hoursPlayed').value = gameToEdit.hoursPlayed ?? '';
-        const normalizedVerdict = (gameToEdit.verdict || '').replace('❤️', '🔥');
-        document.getElementById('verdict').value = normalizedVerdict || 'Amei demais 🔥';
-        document.getElementById('liked').value = gameToEdit.liked || '';
-        document.getElementById('disliked').value = gameToEdit.disliked || '';
-        document.getElementById('notes').value = gameToEdit.notes || '';
+        if (gameToEdit) {
+          document.getElementById('modalFormTitle').textContent = `Editar Registro: ${gameToEdit.title}`;
+          document.getElementById('submitGameBtn').textContent = 'Salvar Alterações';
+          document.getElementById('editingGameId').value = gameToEdit.id;
+          document.getElementById('title').value = gameToEdit.title;
+          document.getElementById('year').value = gameToEdit.year;
+          document.getElementById('status').value = gameToEdit.status;
+          document.getElementById('hoursPlayed').value = gameToEdit.hoursPlayed ?? '';
+          const normalizedVerdict = (gameToEdit.verdict || '').replace('❤️', '🔥');
+          document.getElementById('verdict').value = normalizedVerdict || 'Amei demais 🔥';
+          document.getElementById('liked').value = gameToEdit.liked || '';
+          document.getElementById('disliked').value = gameToEdit.disliked || '';
+          document.getElementById('notes').value = gameToEdit.notes || '';
 
-        document.getElementById('coverPresetSelect').value = gameToEdit.coverPreset || 'auto';
-        if (gameToEdit.coverImage) {
-          currentCoverDataUrl = gameToEdit.coverImage;
-          if (gameToEdit.coverImage.startsWith('http')) {
-            document.getElementById('coverUrlInput').value = gameToEdit.coverImage;
+          document.getElementById('coverPresetSelect').value = gameToEdit.coverPreset || 'auto';
+          if (gameToEdit.coverImage) {
+            currentCoverDataUrl = gameToEdit.coverImage;
+            if (gameToEdit.coverImage.startsWith('http')) {
+              document.getElementById('coverUrlInput').value = gameToEdit.coverImage;
+            }
           }
+
+          const diffVal = gameToEdit.difficulty !== undefined ? gameToEdit.difficulty : 3;
+          const scoreVal = gameToEdit.finalScore !== undefined ? gameToEdit.finalScore : 8.5;
+          setDifficultyHud(diffVal);
+          setFinalScoreHud(scoreVal);
+
+          const extra = gameToEdit.extraScores || {};
+          setAttrHud('gameplay', extra.gameplay ?? null);
+          setAttrHud('story', extra.story ?? null);
+          setAttrHud('art', extra.art ?? null);
+          setAttrHud('soundtrack', extra.soundtrack ?? null);
+
+          populateModalSelectOptions(gameToEdit.genre || 'Aventura', gameToEdit.platform || 'PC');
+
+          currentScreenshots = JSON.parse(JSON.stringify(gameToEdit.screenshots || []));
+        } else {
+          document.getElementById('modalFormTitle').textContent = 'Novo Registro no Diário';
+          document.getElementById('submitGameBtn').textContent = 'Salvar Registro';
+          document.getElementById('editingGameId').value = '';
+          document.getElementById('coverPresetSelect').value = 'auto';
+          if (selectedBookYear) {
+            document.getElementById('year').value = selectedBookYear;
+          }
+          setDifficultyHud(3);
+          setFinalScoreHud(10);
+          setAttrHud('gameplay', null);
+          setAttrHud('story', null);
+          setAttrHud('art', null);
+          setAttrHud('soundtrack', null);
+
+          if (currentView === 'backlog') {
+            document.getElementById('status').value = 'Backlog';
+          }
+          currentScreenshots = [];
         }
 
-        const diffVal = gameToEdit.difficulty !== undefined ? gameToEdit.difficulty : 3;
-        const scoreVal = gameToEdit.finalScore !== undefined ? gameToEdit.finalScore : 8.5;
-        setDifficultyHud(diffVal);
-        setFinalScoreHud(scoreVal);
-
-        const extra = gameToEdit.extraScores || {};
-        setAttrHud('gameplay', extra.gameplay ?? null);
-        setAttrHud('story', extra.story ?? null);
-        setAttrHud('art', extra.art ?? null);
-        setAttrHud('soundtrack', extra.soundtrack ?? null);
-
-        populateModalSelectOptions(gameToEdit.genre || 'Aventura', gameToEdit.platform || 'PC');
-
-        currentScreenshots = JSON.parse(JSON.stringify(gameToEdit.screenshots || []));
-      } else {
-        document.getElementById('modalFormTitle').textContent = 'Novo Registro no Diário';
-        document.getElementById('submitGameBtn').textContent = 'Salvar Registro';
-        document.getElementById('editingGameId').value = '';
-        document.getElementById('coverPresetSelect').value = 'auto';
-        if (selectedBookYear) {
-          document.getElementById('year').value = selectedBookYear;
-        }
-        setDifficultyHud(3);
-        setFinalScoreHud(10);
-        setAttrHud('gameplay', null);
-        setAttrHud('story', null);
-        setAttrHud('art', null);
-        setAttrHud('soundtrack', null);
-
-        if (currentView === 'backlog') {
-          document.getElementById('status').value = 'Backlog';
-        }
-        currentScreenshots = [];
-      }
-
-      refreshCoverPreview();
-      renderPreviews();
-      gameModal.classList.add('open');
+        refreshCoverPreview();
+        renderPreviews();
+        gameModal.classList.add('open');
+      }, 'Autentique-se no Supabase para criar ou editar registros.');
     }
 
     function closeModal() {
@@ -4465,7 +4619,6 @@
     }
 
     document.getElementById('shotFiles').addEventListener('change', async (e) => {
-      if (!isAdmin) return;
       const files = Array.from(e.target.files);
       for (const file of files) {
         const compressed = await compressImage(file);
@@ -4476,7 +4629,6 @@
     });
 
     document.getElementById('addUrlBtn').addEventListener('click', () => {
-      if (!isAdmin) return;
       const input = document.getElementById('shotUrlInput');
       const url = input.value.trim();
       if (!url) return;
@@ -4501,13 +4653,11 @@
     }
 
     window.removeShot = (idx) => {
-      if (!requireAdmin('remover screenshots')) return;
       currentScreenshots.splice(idx, 1);
       renderPreviews();
     };
 
     window.updateCaption = (idx, text) => {
-      if (!isAdmin) return;
       currentScreenshots[idx].caption = text;
     };
 
@@ -4518,87 +4668,94 @@
       return isNaN(num) ? null : Math.min(10, Math.max(0, num));
     }
 
-    gameForm.addEventListener('submit', (e) => {
+    gameForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!requireAdmin('salvar alterações no diário')) return;
-
-      const platSelect = document.getElementById('platformSelect');
-      let platform = platSelect.value;
-      if (platform === 'custom') {
-        platform = document.getElementById('customPlatform').value.trim() || 'Outro';
-        registerPersistentPlatform(platform);
-      }
-
-      const genreSelect = document.getElementById('genreSelect');
-      let genre = genreSelect.value;
-      if (genre === 'custom') {
-        genre = document.getElementById('customGenre').value.trim() || 'Outro';
-        registerPersistentCategory(genre);
-      }
-
-      const rawHours = document.getElementById('hoursPlayed').value;
-      const hoursPlayed = rawHours !== '' ? Number(rawHours) : null;
-
-      const editingId = document.getElementById('editingGameId').value;
-      const payload = {
-        title: document.getElementById('title').value.trim(),
-        genre,
-        year: Number(document.getElementById('year').value),
-        platform,
-        status: document.getElementById('status').value,
-        hoursPlayed,
-        verdict: document.getElementById('verdict').value,
-        coverPreset: document.getElementById('coverPresetSelect').value,
-        coverImage: currentCoverDataUrl || '',
-        difficulty: Number(document.getElementById('difficulty').value),
-        finalScore: Number(document.getElementById('finalScore').value),
-        extraScores: {
-          gameplay: parseOptionalScore('scoreGameplay'),
-          story: parseOptionalScore('scoreStory'),
-          art: parseOptionalScore('scoreArt'),
-          soundtrack: parseOptionalScore('scoreSoundtrack')
-        },
-        liked: document.getElementById('liked').value.trim(),
-        disliked: document.getElementById('disliked').value.trim(),
-        notes: document.getElementById('notes').value.trim(),
-        screenshots: [...currentScreenshots]
-      };
-
-      if (editingId) {
-        const index = games.findIndex(g => g.id === Number(editingId));
-        if (index !== -1) {
-          games[index] = { ...games[index], ...payload };
+      await requireSupabaseAuth(async () => {
+        const platSelect = document.getElementById('platformSelect');
+        let platform = platSelect.value;
+        if (platform === 'custom') {
+          platform = document.getElementById('customPlatform').value.trim() || 'Outro';
+          registerPersistentPlatform(platform);
         }
-        saveGames();
-        closeModal();
-        if (activeDetailId === Number(editingId)) {
-          openGameDetail(Number(editingId));
-        } else if (payload.status !== 'Backlog') {
-          openYearBook(payload.year);
-        } else {
-          renderGames();
+
+        const genreSelect = document.getElementById('genreSelect');
+        let genre = genreSelect.value;
+        if (genre === 'custom') {
+          genre = document.getElementById('customGenre').value.trim() || 'Outro';
+          registerPersistentCategory(genre);
         }
-      } else {
-        const newGame = {
-          id: Date.now(),
-          ...payload,
-          createdAt: new Date().toISOString()
+
+        const rawHours = document.getElementById('hoursPlayed').value;
+        const hoursPlayed = rawHours !== '' ? Number(rawHours) : null;
+
+        const editingId = document.getElementById('editingGameId').value;
+        const payload = {
+          title: document.getElementById('title').value.trim(),
+          genre,
+          year: Number(document.getElementById('year').value),
+          platform,
+          status: document.getElementById('status').value,
+          hoursPlayed,
+          verdict: document.getElementById('verdict').value,
+          coverPreset: document.getElementById('coverPresetSelect').value,
+          coverImage: currentCoverDataUrl || '',
+          difficulty: Number(document.getElementById('difficulty').value),
+          finalScore: Number(document.getElementById('finalScore').value),
+          extraScores: {
+            gameplay: parseOptionalScore('scoreGameplay'),
+            story: parseOptionalScore('scoreStory'),
+            art: parseOptionalScore('scoreArt'),
+            soundtrack: parseOptionalScore('scoreSoundtrack')
+          },
+          liked: document.getElementById('liked').value.trim(),
+          disliked: document.getElementById('disliked').value.trim(),
+          notes: document.getElementById('notes').value.trim(),
+          screenshots: [...currentScreenshots]
         };
-        games.unshift(newGame);
-        saveGames();
-        closeModal();
-        if (newGame.status === 'Backlog') {
-          switchView('backlog');
-        } else {
-          openYearBook(newGame.year);
+
+        try {
+          if (editingId) {
+            const index = games.findIndex(g => g.id === Number(editingId));
+            let updatedRecord = null;
+            if (index !== -1) {
+              updatedRecord = { ...games[index], ...payload };
+              games[index] = updatedRecord;
+            }
+            if (updatedRecord) await persistGameToSupabase(updatedRecord, 'upsert');
+            saveGames();
+            closeModal();
+            if (activeDetailId === Number(editingId)) {
+              openGameDetail(Number(editingId));
+            } else if (payload.status !== 'Backlog') {
+              openYearBook(payload.year);
+            } else {
+              renderGames();
+            }
+          } else {
+            const newGame = {
+              id: Date.now(),
+              ...payload,
+              createdAt: new Date().toISOString()
+            };
+            await persistGameToSupabase(newGame, 'upsert');
+            games.unshift(newGame);
+            saveGames();
+            closeModal();
+            if (newGame.status === 'Backlog') {
+              switchView('backlog');
+            } else {
+              openYearBook(newGame.year);
+            }
+          }
+          updateNavBadges();
+          updateGamerHud();
+        } catch (err) {
+          alert(`Erro ao salvar no Supabase: ${err.message}`);
         }
-      }
-      updateNavBadges();
-      updateGamerHud();
+      }, 'Sua sessão Supabase expirou. Autentique-se novamente para salvar.');
     });
 
     function saveGames() {
-      if (!isAdmin) return;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
       } catch (err) {
@@ -4747,8 +4904,8 @@
 
         const miniRanksBadges = [];
         if (extra.soundtrack) miniRanksBadges.push(`<span title="Trilha Sonora">${PIXEL_ICONS.soundtrack(14)} ${getScoreRankInfo(extra.soundtrack).rank}</span>`);
-        if (extra.art)        miniRanksBadges.push(`<span title="Arte Visual">${PIXEL_ICONS.art(14)} ${getScoreRankInfo(extra.art).rank}</span>`);
-        if (extra.story)      miniRanksBadges.push(`<span title="História">${PIXEL_ICONS.story(14)} ${getScoreRankInfo(extra.story).rank}</span>`);
+        if (extra.art) miniRanksBadges.push(`<span title="Arte Visual">${PIXEL_ICONS.art(14)} ${getScoreRankInfo(extra.art).rank}</span>`);
+        if (extra.story) miniRanksBadges.push(`<span title="História">${PIXEL_ICONS.story(14)} ${getScoreRankInfo(extra.story).rank}</span>`);
 
         const summaryText = game.notes || game.liked || game.disliked || 'Clique para abrir a página dupla com ficha de avaliação e capturas.';
 
@@ -4791,7 +4948,7 @@
 
               <div class="card-footer">
                 <span>${(game.screenshots || []).length} screenshots</span>
-                ${(game.status === 'Backlog' && isAdmin)
+                ${game.status === 'Backlog'
                   ? `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); quickStartGame(${game.id})">▶ Iniciar</button>`
                   : `<span>Abrir página →</span>`
                 }
@@ -4803,13 +4960,19 @@
     }
 
     window.quickStartGame = (id) => {
-      if (!requireAdmin('iniciar um jogo do backlog')) return;
-      const game = games.find(g => g.id === id);
-      if (!game) return;
-      game.status = 'Jogando';
-      game.year = new Date().getFullYear();
-      saveGames();
-      openYearBook(game.year);
+      requireSupabaseAuth(async () => {
+        const game = games.find(g => g.id === id);
+        if (!game) return;
+        game.status = 'Jogando';
+        game.year = new Date().getFullYear();
+        try {
+          await persistGameToSupabase(game, 'upsert');
+          saveGames();
+          openYearBook(game.year);
+        } catch (err) {
+          alert(`Erro ao iniciar no Supabase: ${err.message}`);
+        }
+      }, 'Autentique-se no Supabase para iniciar jogos do backlog.');
     };
 
     // =========================================================================
@@ -4899,7 +5062,7 @@
       const pastedPhotosHtml = shots.length === 0
         ? `<div style="text-align:center; padding: 60px 20px; border: 2px dashed var(--border-soft); border-radius: 12px; color: var(--ink-muted);">
              <p style="font-size: 1.15rem; font-weight:700; margin-bottom: 8px;">Nenhuma screenshot anexada</p>
-             <p style="font-size: 0.9rem;">Nenhuma captura foi registrada para este jogo ainda.</p>
+             <p style="font-size: 0.9rem;">Clique em <strong>Editar / Capa & Fotos</strong> acima para adicionar capturas deste jogo.</p>
            </div>`
         : `<div class="pasted-photos-grid">
              ${shots.map((s, idx) => `
@@ -4911,25 +5074,21 @@
              `).join('')}
            </div>`;
 
-      const adminActionsHtml = isAdmin ? `
-        <div class="journal-actions">
-          <select class="quick-status-select" onchange="changeGameStatus(${game.id}, this.value)" title="Alterar status rapidamente">
-            <option value="Platinado" ${game.status === 'Platinado' ? 'selected' : ''}>Platinado / 100% (Full Art Foil)</option>
-            <option value="Zerado" ${game.status === 'Zerado' ? 'selected' : ''}>Zerado (sem platina)</option>
-            <option value="Jogando" ${game.status === 'Jogando' ? 'selected' : ''}>Jogando agora</option>
-            <option value="Backlog" ${game.status === 'Backlog' ? 'selected' : ''}>No Backlog</option>
-            <option value="Pausado" ${game.status === 'Pausado' ? 'selected' : ''}>Pausado / Dropado</option>
-          </select>
-          <button class="btn btn-primary btn-sm" onclick="editGameById(${game.id})">Editar / Capa & Fotos</button>
-          <button class="btn btn-danger" onclick="deleteGame(${game.id})">Excluir</button>
-        </div>
-      ` : `<span style="font-size:0.78rem; color:var(--ink-muted); font-weight:600;">👁️ Somente leitura</span>`;
-
       viewDetail.innerHTML = `
         <div class="book-wrapper">
           <div class="book-toolbar">
             <button class="btn btn-secondary" onclick="closeGameDetail()">← Voltar a ${game.status === 'Backlog' ? 'Backlog' : `Jogados em ${game.year}`}</button>
-            ${adminActionsHtml}
+            <div class="journal-actions">
+              <select class="quick-status-select" onchange="changeGameStatus(${game.id}, this.value)" title="Alterar status rapidamente">
+                <option value="Platinado" ${game.status === 'Platinado' ? 'selected' : ''}>Platinado / 100% (Full Art Foil)</option>
+                <option value="Zerado" ${game.status === 'Zerado' ? 'selected' : ''}>Zerado (sem platina)</option>
+                <option value="Jogando" ${game.status === 'Jogando' ? 'selected' : ''}>Jogando agora</option>
+                <option value="Backlog" ${game.status === 'Backlog' ? 'selected' : ''}>No Backlog</option>
+                <option value="Pausado" ${game.status === 'Pausado' ? 'selected' : ''}>Pausado / Dropado</option>
+              </select>
+              <button class="btn btn-primary btn-sm" onclick="editGameById(${game.id})">Editar / Capa & Fotos</button>
+              <button class="btn btn-danger" onclick="deleteGame(${game.id})">Excluir</button>
+            </div>
           </div>
 
           <div class="open-book-cover ${isPlat ? 'platinum-foil-book' : ''}">
@@ -5022,46 +5181,60 @@
     };
 
     window.changeGameStatus = (id, newStatus) => {
-      if (!requireAdmin('alterar o status do jogo')) return;
-      const game = games.find(g => g.id === id);
-      if (!game) return;
-      game.status = newStatus;
-      saveGames();
-      updateNavBadges();
-      updateGamerHud();
-      openGameDetail(id);
+      requireSupabaseAuth(async () => {
+        const game = games.find(g => g.id === id);
+        if (!game) return;
+        const previousStatus = game.status;
+        game.status = newStatus;
+        try {
+          await persistGameToSupabase(game, 'upsert');
+          saveGames();
+          updateNavBadges();
+          updateGamerHud();
+          openGameDetail(id);
+        } catch (err) {
+          game.status = previousStatus;
+          alert(`Erro ao atualizar status no Supabase: ${err.message}`);
+          openGameDetail(id);
+        }
+      }, 'Autentique-se no Supabase para alterar o status do jogo.');
     };
 
     window.editGameById = (id) => {
-      if (!requireAdmin('editar este registro')) return;
       const game = games.find(g => g.id === id);
       if (game) openModal(game);
     };
 
     window.deleteGame = (id) => {
-      if (!requireAdmin('excluir registros')) return;
-      if (!confirm('Tem certeza que deseja excluir este registro do diário?')) return;
-      const deletedGame = games.find(g => g.id === id);
-      games = games.filter(g => g.id !== id);
-      saveGames();
-      updateNavBadges();
-      updateGamerHud();
-      if (activeDetailId === id) {
-        activeDetailId = null;
-        viewDetail.style.display = 'none';
-        if (deletedGame && deletedGame.status !== 'Backlog') {
-          const remainingInYear = games.filter(g => g.status !== 'Backlog' && Number(g.year) === Number(deletedGame.year));
-          if (remainingInYear.length > 0) {
-            openYearBook(deletedGame.year);
+      requireSupabaseAuth(async () => {
+        if (!confirm('Tem certeza que deseja excluir este registro do diário?')) return;
+        const deletedGame = games.find(g => g.id === id);
+        try {
+          if (deletedGame) await persistGameToSupabase(deletedGame, 'delete');
+          games = games.filter(g => g.id !== id);
+          saveGames();
+          updateNavBadges();
+          updateGamerHud();
+          if (activeDetailId === id) {
+            activeDetailId = null;
+            viewDetail.style.display = 'none';
+            if (deletedGame && deletedGame.status !== 'Backlog') {
+              const remainingInYear = games.filter(g => g.status !== 'Backlog' && Number(g.year) === Number(deletedGame.year));
+              if (remainingInYear.length > 0) {
+                openYearBook(deletedGame.year);
+              } else {
+                switchView('diary');
+              }
+            } else {
+              switchView('backlog');
+            }
           } else {
-            switchView('diary');
+            renderGames();
           }
-        } else {
-          switchView('backlog');
+        } catch (err) {
+          alert(`Erro ao excluir no Supabase: ${err.message}`);
         }
-      } else {
-        renderGames();
-      }
+      }, 'Autentique-se no Supabase para excluir registros.');
     };
 
     window.openLightbox = (gameId, photoIdx) => {
@@ -5176,8 +5349,8 @@
         });
         const genreWinners = Object.entries(byGenre);
 
-        const bestOst   = [...yearGames].filter(g => g.extraScores?.soundtrack).sort((a, b) => b.extraScores.soundtrack - a.extraScores.soundtrack)[0];
-        const bestArt   = [...yearGames].filter(g => g.extraScores?.art).sort((a, b) => b.extraScores.art - a.extraScores.art)[0];
+        const bestOst = [...yearGames].filter(g => g.extraScores?.soundtrack).sort((a, b) => b.extraScores.soundtrack - a.extraScores.soundtrack)[0];
+        const bestArt = [...yearGames].filter(g => g.extraScores?.art).sort((a, b) => b.extraScores.art - a.extraScores.art)[0];
         const bestStory = [...yearGames].filter(g => g.extraScores?.story).sort((a, b) => b.extraScores.story - a.extraScores.story)[0];
 
         const specialAwardsHtml = [
@@ -5204,7 +5377,7 @@
         gotyStage.innerHTML = `
           <div class="goty-stage-header">
             <h3>${PIXEL_ICONS.trophy(22)} Game of the Year Awards — Jogados em ${targetYear}</h3>
-            <span style="font-size:0.82rem; color:var(--accent-primary); font-weight:700;">Vencedores baseados nas avaliações</span>
+            <span style="font-size:0.82rem; color:var(--accent-primary); font-weight:700;">Vencedores baseados nas suas avaliações</span>
           </div>
 
           <div class="goty-main-winner" onclick="openGameDetail(${overallGoty.id})">
@@ -5310,11 +5483,7 @@
           `).join('');
     }
 
-    // =========================================================================
-    // BACKUP / RESTORE (EXCLUSIVO DO ADMIN)
-    // =========================================================================
     document.getElementById('exportJsonBtn').addEventListener('click', () => {
-      if (!requireAdmin('exportar o backup (.json)')) return;
       const dataStr = JSON.stringify({ exportedAt: new Date().toISOString(), settings, games }, null, 2);
       const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -5326,154 +5495,163 @@
     });
 
     document.getElementById('importJsonInput').addEventListener('change', (e) => {
-      if (!requireAdmin('carregar um arquivo de backup (.json)')) {
-        e.target.value = '';
-        return;
-      }
       const file = e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          if (Array.isArray(parsed.games)) {
-            games = parsed.games;
-            if (parsed.settings) settings = { ...settings, ...parsed.settings };
-            if (!settings.customCategories) settings.customCategories = [];
-            if (!settings.customPlatforms) settings.customPlatforms = [];
-            games.forEach(g => {
-              if (g.genre) registerPersistentCategory(g.genre);
-              if (g.platform) registerPersistentPlatform(g.platform);
-            });
-            saveGames();
-            saveSettings();
-            applySettings();
-            switchView('diary');
-            alert(`Save carregado com sucesso! (${games.length} jogos restaurados)`);
-          } else {
-            alert('Arquivo JSON inválido.');
+      requireSupabaseAuth(async () => {
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (Array.isArray(parsed.games)) {
+              for (const g of parsed.games) {
+                await persistGameToSupabase(g, 'upsert');
+              }
+              games = parsed.games;
+              if (parsed.settings) settings = { ...settings, ...parsed.settings };
+              if (!settings.customCategories) settings.customCategories = [];
+              if (!settings.customPlatforms) settings.customPlatforms = [];
+              games.forEach(g => {
+                if (g.genre) registerPersistentCategory(g.genre);
+                if (g.platform) registerPersistentPlatform(g.platform);
+              });
+              saveGames();
+              saveSettings();
+              applySettings();
+              switchView('diary');
+              alert(`Save carregado e sincronizado com sucesso! (${games.length} jogos restaurados)`);
+            } else {
+              alert('Arquivo JSON inválido.');
+            }
+          } catch (err) {
+            alert(`Erro ao carregar/sincronizar o arquivo JSON: ${err.message}`);
           }
-        } catch {
-          alert('Erro ao ler o arquivo JSON.');
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = '';
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      }, 'Autentique-se no Supabase para importar e sincronizar um Save JSON.');
     });
 
     document.getElementById('loadDemoBtn').addEventListener('click', () => {
-      if (!requireAdmin('carregar registros de exemplo')) return;
-      if (games.length > 0 && !confirm('Adicionar 4 registros de exemplo (livros 2026 e 2025) ao seu diário?')) return;
+      requireSupabaseAuth(async () => {
+        if (games.length > 0 && !confirm('Adicionar 4 registros de exemplo (livros 2026 e 2025) ao seu diário?')) return;
 
-      const makeSvgShot = (bg, accent, label) => {
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="100%" height="100%" fill="${bg}"/><polygon points="510,35 585,155 435,155" fill="${accent}" opacity="0.28"/><path d="M0 275 L190 210 L380 265 L640 205 L640 360 L0 360 Z" fill="${accent}" opacity="0.45"/><text x="28" y="52" fill="#f1f5f9" font-family="sans-serif" font-size="22" font-weight="bold">${label}</text></svg>`;
-        return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
-      };
+        const makeSvgShot = (bg, accent, label) => {
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="100%" height="100%" fill="${bg}"/><polygon points="510,35 585,155 435,155" fill="${accent}" opacity="0.28"/><path d="M0 275 L190 210 L380 265 L640 205 L640 360 L0 360 Z" fill="${accent}" opacity="0.45"/><text x="28" y="52" fill="#f1f5f9" font-family="sans-serif" font-size="22" font-weight="bold">${label}</text></svg>`;
+          return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+        };
 
-      const demos = [
-        {
-          id: Date.now() + 1,
-          title: 'Clair Obscur: Expedition 33',
-          genre: 'RPG',
-          year: 2026,
-          platform: 'PC',
-          status: 'Platinado',
-          hoursPlayed: 64,
-          coverPreset: 'fantasy',
-          coverImage: '',
-          verdict: 'Amei demais 🔥',
-          difficulty: 4,
-          finalScore: 10,
-          extraScores: { gameplay: 10, story: 10, art: 10, soundtrack: 10 },
-          liked: 'Combate reativo com parry/dodge preciso, trilha sonora orquestral marcante e direção de arte de alto nível.',
-          disliked: 'Alguns chefes opcionais do endgame punem qualquer erro de timing.',
-          notes: '100% concluído no PC. Ritmo forte do início ao fim e ótima progressão de habilidades.',
-          screenshots: [
-            { src: makeSvgShot('#131926', '#00e5ff', 'Abertura em Lumière'), caption: 'Início da expedição' },
-            { src: makeSvgShot('#1a1426', '#ff2a85', 'Counter & Parry'), caption: 'Execução limpa no boss' },
-            { src: makeSvgShot('#121e29', '#7c4dff', 'Zona End-Game'), caption: 'Cenário denso e atmosférico' },
-            { src: makeSvgShot('#141c24', '#facc15', '100% / Platina'), caption: 'Campanha e extras fechados' }
-          ],
-          createdAt: new Date().toISOString()
-        },
-        {
-          id: Date.now() + 2,
-          title: 'Black Myth: Wukong',
-          genre: 'Ação',
-          year: 2026,
-          platform: 'PC',
-          status: 'Zerado',
-          hoursPlayed: 52,
-          coverPreset: 'action',
-          coverImage: '',
-          verdict: 'Amei demais 🔥',
-          difficulty: 4,
-          finalScore: 9,
-          extraScores: { gameplay: 10, story: 8, art: 10, soundtrack: 8 },
-          liked: 'Boss fights intensas, troca de posturas e combate fluido.',
-          disliked: 'Alguns trechos de exploração com paredes invisíveis.',
-          notes: 'Mais de 50 horas enfrentando os chefes principais e segredos.',
-          screenshots: [
-            { src: makeSvgShot('#18141c', '#ff2a85', 'Capítulo 1'), caption: 'Encontro com o Lobo' },
-            { src: makeSvgShot('#121a24', '#00e5ff', 'Postura de Bastão'), caption: 'Combo carregado no limite' },
-            { src: makeSvgShot('#1c1526', '#7c4dff', 'Duas Fases'), caption: 'Boss rush na reta final' },
-            { src: makeSvgShot('#141820', '#00e5ff', 'Campanha Finalizada'), caption: 'Créditos encerrados' }
-          ],
-          createdAt: new Date().toISOString()
-        },
-        {
-          id: Date.now() + 3,
-          title: 'Path of Exile 2',
-          genre: 'RPG',
-          year: 2026,
-          platform: 'PC',
-          status: 'Jogando',
-          hoursPlayed: 115,
-          coverPreset: 'souls',
-          coverImage: '',
-          verdict: 'Amei demais 🔥',
-          difficulty: 5,
-          finalScore: 9,
-          extraScores: { gameplay: 10, story: 8, art: 10, soundtrack: 8 },
-          liked: 'Árvore de passivas gigantesca, sensação visceral de impacto nas skills e chefes desafiadores.',
-          disliked: 'Curva de aprendizado exige planejamento constante de resistências.',
-          notes: 'Avançando nos mapas do Atlas e refinando a build.',
-          screenshots: [
-            { src: makeSvgShot('#181512', '#f97316', 'Ato II — Deserto'), caption: 'Caravana em movimento' },
-            { src: makeSvgShot('#121a24', '#00e5ff', 'Atlas of Worlds'), caption: 'Endgame desbloqueado' }
-          ],
-          createdAt: new Date().toISOString()
-        },
-        {
-          id: Date.now() + 4,
-          title: 'Elden Ring: Shadow of the Erdtree',
-          genre: 'Soulslike',
-          year: 2025,
-          platform: 'PC',
-          status: 'Platinado',
-          hoursPlayed: 78,
-          coverPreset: 'souls',
-          coverImage: '',
-          verdict: 'Amei demais 🔥',
-          difficulty: 5,
-          finalScore: 10,
-          extraScores: { gameplay: 10, story: 8, art: 10, soundtrack: 10 },
-          liked: 'Exploração vertical absurda e chefes memoráveis.',
-          disliked: 'Curva de dano inicial exigindo coleta de fragmentos.',
-          notes: 'Todos os chefes derrotados e 100% concluído.',
-          screenshots: [
-            { src: makeSvgShot('#1a1612', '#facc15', 'Gravesite Plain'), caption: 'Chegada ao Reino das Sombras' },
-            { src: makeSvgShot('#1f1218', '#ff2a85', 'Messmer'), caption: 'Batalha épica na fortaleza' },
-            { src: makeSvgShot('#121926', '#00e5ff', 'Enir-Ilim'), caption: 'Ascensão final' },
-            { src: makeSvgShot('#181622', '#facc15', '100% Concluído'), caption: 'Todos os troféus' }
-          ],
-          createdAt: new Date().toISOString()
+        const demos = [
+          {
+            id: Date.now() + 1,
+            title: 'Clair Obscur: Expedition 33',
+            genre: 'RPG',
+            year: 2026,
+            platform: 'PC',
+            status: 'Platinado',
+            hoursPlayed: 64,
+            coverPreset: 'fantasy',
+            coverImage: '',
+            verdict: 'Amei demais 🔥',
+            difficulty: 4,
+            finalScore: 10,
+            extraScores: { gameplay: 10, story: 10, art: 10, soundtrack: 10 },
+            liked: 'Combate reativo com parry/dodge preciso, trilha sonora orquestral marcante e direção de arte de alto nível.',
+            disliked: 'Alguns chefes opcionais do endgame punem qualquer erro de timing.',
+            notes: '100% concluído no PC. Ritmo forte do início ao fim e ótima progressão de habilidades.',
+            screenshots: [
+              { src: makeSvgShot('#131926', '#00e5ff', 'Abertura em Lumière'), caption: 'Início da expedição' },
+              { src: makeSvgShot('#1a1426', '#ff2a85', 'Counter & Parry'), caption: 'Execução limpa no boss' },
+              { src: makeSvgShot('#121e29', '#7c4dff', 'Zona End-Game'), caption: 'Cenário denso e atmosférico' },
+              { src: makeSvgShot('#141c24', '#facc15', '100% / Platina'), caption: 'Campanha e extras fechados' }
+            ],
+            createdAt: new Date().toISOString()
+          },
+          {
+            id: Date.now() + 2,
+            title: 'Black Myth: Wukong',
+            genre: 'Ação',
+            year: 2026,
+            platform: 'PC',
+            status: 'Zerado',
+            hoursPlayed: 52,
+            coverPreset: 'action',
+            coverImage: '',
+            verdict: 'Amei demais 🔥',
+            difficulty: 4,
+            finalScore: 9,
+            extraScores: { gameplay: 10, story: 8, art: 10, soundtrack: 8 },
+            liked: 'Boss fights intensas, troca de posturas e combate fluido.',
+            disliked: 'Alguns trechos de exploração com paredes invisíveis.',
+            notes: 'Mais de 50 horas enfrentando os chefes principais e segredos.',
+            screenshots: [
+              { src: makeSvgShot('#18141c', '#ff2a85', 'Capítulo 1'), caption: 'Encontro com o Lobo' },
+              { src: makeSvgShot('#121a24', '#00e5ff', 'Postura de Bastão'), caption: 'Combo carregado no limite' },
+              { src: makeSvgShot('#1c1526', '#7c4dff', 'Duas Fases'), caption: 'Boss rush na reta final' },
+              { src: makeSvgShot('#141820', '#00e5ff', 'Campanha Finalizada'), caption: 'Créditos encerrados' }
+            ],
+            createdAt: new Date().toISOString()
+          },
+          {
+            id: Date.now() + 3,
+            title: 'Path of Exile 2',
+            genre: 'RPG',
+            year: 2026,
+            platform: 'PC',
+            status: 'Jogando',
+            hoursPlayed: 115,
+            coverPreset: 'souls',
+            coverImage: '',
+            verdict: 'Amei demais 🔥',
+            difficulty: 5,
+            finalScore: 9,
+            extraScores: { gameplay: 10, story: 8, art: 10, soundtrack: 8 },
+            liked: 'Árvore de passivas gigantesca, sensação visceral de impacto nas skills e chefes desafiadores.',
+            disliked: 'Curva de aprendizado exige planejamento constante de resistências.',
+            notes: 'Avançando nos mapas do Atlas e refinando a build.',
+            screenshots: [
+              { src: makeSvgShot('#181512', '#f97316', 'Ato II — Deserto'), caption: 'Caravana em movimento' },
+              { src: makeSvgShot('#121a24', '#00e5ff', 'Atlas of Worlds'), caption: 'Endgame desbloqueado' }
+            ],
+            createdAt: new Date().toISOString()
+          },
+          {
+            id: Date.now() + 4,
+            title: 'Elden Ring: Shadow of the Erdtree',
+            genre: 'Soulslike',
+            year: 2025,
+            platform: 'PC',
+            status: 'Platinado',
+            hoursPlayed: 78,
+            coverPreset: 'souls',
+            coverImage: '',
+            verdict: 'Amei demais 🔥',
+            difficulty: 5,
+            finalScore: 10,
+            extraScores: { gameplay: 10, story: 8, art: 10, soundtrack: 10 },
+            liked: 'Exploração vertical absurda e chefes memoráveis.',
+            disliked: 'Curva de dano inicial exigindo coleta de fragmentos.',
+            notes: 'Todos os chefes derrotados e 100% concluído.',
+            screenshots: [
+              { src: makeSvgShot('#1a1612', '#facc15', 'Gravesite Plain'), caption: 'Chegada ao Reino das Sombras' },
+              { src: makeSvgShot('#1f1218', '#ff2a85', 'Messmer'), caption: 'Batalha épica na fortaleza' },
+              { src: makeSvgShot('#121926', '#00e5ff', 'Enir-Ilim'), caption: 'Ascensão final' },
+              { src: makeSvgShot('#181622', '#facc15', '100% Concluído'), caption: 'Todos os troféus' }
+            ],
+            createdAt: new Date().toISOString()
+          }
+        ];
+
+        try {
+          for (const item of demos) {
+            await persistGameToSupabase(item, 'upsert');
+          }
+          games = [...demos, ...games];
+          saveGames();
+          switchView('diary');
+        } catch (err) {
+          alert(`Erro ao salvar exemplos no Supabase: ${err.message}`);
         }
-      ];
-
-      games = [...demos, ...games];
-      saveGames();
-      switchView('diary');
+      }, 'Autentique-se no Supabase para adicionar registros de exemplo.');
     });
 
     function getStatusClass(status) {
@@ -5493,18 +5671,19 @@
       }[m]));
     }
 
-    if (isAdmin) {
-      games.forEach(g => {
-        if (g.genre) registerPersistentCategory(g.genre);
-        if (g.platform) registerPersistentPlatform(g.platform);
-      });
-    }
+    games.forEach(g => {
+      if (g.genre) registerPersistentCategory(g.genre);
+      if (g.platform) registerPersistentPlatform(g.platform);
+    });
 
-    getAdminPassHash();
     injectStaticPixelIcons();
     applySettings();
     renderBookshelf();
-    syncRoleUI();
+    verifySupabaseSession().then(async (session) => {
+      if (session) {
+        await fetchGamesFromSupabase();
+      }
+    });
   </script>
 </body>
 </html>
