@@ -4644,10 +4644,6 @@
         document.getElementById('title').value = item.name;
       }
 
-      if (item.year && !isEditing) {
-        document.getElementById('year').value = item.year;
-      }
-
       if (Array.isArray(item.genres) && item.genres.length) {
         for (const rawG of item.genres) {
           const mappedG = mapApiGenreToCategory(rawG);
@@ -4671,19 +4667,6 @@
         }
       }
 
-      const notesEl = document.getElementById('notes');
-      if (item.summary && !notesEl.value.trim()) {
-        notesEl.value = item.summary.trim();
-      }
-
-      if (Array.isArray(item.screenshots) && item.screenshots.length && currentScreenshots.length === 0) {
-        currentScreenshots = item.screenshots.slice(0, 4).map(s => ({
-          src: s.src,
-          caption: s.caption || ''
-        }));
-        renderPreviews();
-      }
-
       document.querySelectorAll('.igdb-pick-card').forEach((card, cIdx) => {
         card.classList.toggle('selected', cIdx === idx);
       });
@@ -4691,7 +4674,7 @@
       const statusEl = document.getElementById('coverApiStatus');
       statusEl.style.display = 'block';
       statusEl.style.color = '#4ade80';
-      statusEl.textContent = `Aplicado (${item.source || 'IGDB'}): ${item.name}${item.year ? ` (${item.year})` : ''}`;
+      statusEl.textContent = `Aplicado (${item.source || 'IGDB'}): ${item.name}`;
     }
 
     function renderApiResultsDrawer(items, sourceLabel) {
@@ -4761,6 +4744,9 @@
             if (!fnError && fnData && Array.isArray(fnData.results) && fnData.results.length > 0) {
               normalizedResults = fnData.results.map(r => ({
                 ...r,
+                year: null,
+                summary: '',
+                screenshots: [],
                 source: 'IGDB'
               }));
             } else if (fnError) {
@@ -4784,14 +4770,12 @@
               normalizedResults = hits.map(hit => ({
                 id: hit.id,
                 name: hit.name || '',
-                year: hit.released ? Number(hit.released.slice(0, 4)) : null,
+                year: null,
                 coverUrl: hit.background_image || '',
                 genres: Array.isArray(hit.genres) ? hit.genres.map(g => g.name) : [],
                 platforms: Array.isArray(hit.platforms) ? hit.platforms.map(p => p.platform?.name).filter(Boolean) : [],
                 summary: '',
-                screenshots: Array.isArray(hit.short_screenshots)
-                  ? hit.short_screenshots.slice(1, 5).map(s => ({ src: s.image, caption: '' }))
-                  : [],
+                screenshots: [],
                 source: 'RAWG'
               }));
             }
