@@ -4752,10 +4752,10 @@
         let normalizedResults = [];
         let sourceUsed = 'IGDB';
 
-        // 1) Consulta primária: Supabase Edge Function 'igdb-search' (mesma base do Backloggd)
+        // 1) Consulta primária: Supabase Edge Function 'super-handler' (mesma base do Backloggd)
         if (supabaseClient) {
           try {
-            const { data: fnData, error: fnError } = await supabaseClient.functions.invoke('igdb-search', {
+            const { data: fnData, error: fnError } = await supabaseClient.functions.invoke('super-handler', {
               body: { query: titleVal }
             });
             if (!fnError && fnData && Array.isArray(fnData.results) && fnData.results.length > 0) {
@@ -4764,10 +4764,10 @@
                 source: 'IGDB'
               }));
             } else if (fnError) {
-              console.warn('Edge Function igdb-search fallback:', fnError.message);
+              console.warn('Edge Function super-handler fallback:', fnError.message);
             }
           } catch (edgeErr) {
-            console.warn('Erro ao chamar igdb-search:', edgeErr.message);
+            console.warn('Erro ao chamar super-handler:', edgeErr.message);
           }
         }
 
