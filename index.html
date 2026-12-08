@@ -2789,6 +2789,8 @@
     }
   }
 </style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https: http:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none';">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body data-theme="neon-grid">
 
@@ -2811,6 +2813,11 @@
       <div class="hud-xp-bar"><div class="hud-xp-fill" id="hudXpFill" style="width: 10%"></div></div>
       <span class="hud-pill" id="hudPlatsWrap"></span>
       <span class="hud-pill" id="hudBeatenWrap"></span>
+    </div>
+
+    <div class="gamer-hud-strip" id="cloudSyncStrip" title="Status da sincronização segura com Supabase" style="cursor:pointer;" onclick="switchView('settings')">
+      <span id="cloudStatusDot" style="width:9px; height:9px; border-radius:50%; background:#94a3b8; display:inline-block;"></span>
+      <span id="cloudStatusText" style="font-size:0.75rem; color:var(--ink-muted);">Local / Offline</span>
     </div>
 
     <div class="header-actions">
@@ -3015,6 +3022,50 @@
           <input type="text" id="customSubtitleInput" placeholder="Ex: Biblioteca de volumes anuais, capas colecionáveis e platinas">
         </div>
         <button class="btn btn-primary" id="saveSettingsBtn" style="margin-top: 16px;">Salvar Aparência</button>
+      </div>
+
+      <div class="panel-box" style="border-color: var(--accent-primary);">
+        <h3>Cloud Save & Segurança (Supabase)</h3>
+        <p style="font-size: 0.85rem; color: var(--ink-muted); margin-top: 4px; margin-bottom: 12px;">
+          Conecte sua instância Supabase (<code>public.game_libraries</code>) com autenticação RLS para sincronizar seus registros com segurança.
+        </p>
+
+        <div class="form-group">
+          <label for="sbUrlInput">Project URL</label>
+          <input type="url" id="sbUrlInput" placeholder="https://seu-projeto.supabase.co">
+        </div>
+        <div class="form-group" style="margin-top: 10px;">
+          <label for="sbAnonKeyInput">Publishable / Anon Key</label>
+          <input type="text" id="sbAnonKeyInput" placeholder="sb_publishable_... ou eyJ...">
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button type="button" class="btn btn-primary btn-sm" id="saveSbConfigBtn">Conectar Supabase</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="syncNowBtn">Sincronizar Agora</button>
+        </div>
+
+        <hr style="border:none; border-top:1px dashed var(--border-soft); margin:16px 0;">
+
+        <div id="sbAuthLoggedOut">
+          <div style="font-size:0.82rem; font-weight:700; margin-bottom:8px; color:var(--accent-primary);">Autenticação de Jogador (RLS)</div>
+          <div class="form-group">
+            <input type="email" id="sbEmailInput" placeholder="Seu e-mail de acesso">
+          </div>
+          <div class="form-group" style="margin-top:8px;">
+            <input type="password" id="sbPasswordInput" placeholder="Sua senha (mín. 6 caracteres)">
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+            <button type="button" class="btn btn-primary btn-sm" id="sbLoginBtn">Entrar</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="sbSignupBtn">Criar Conta</button>
+          </div>
+        </div>
+
+        <div id="sbAuthLoggedIn" style="display:none; background:var(--bg-card); border:1px solid var(--border-soft); border-radius:10px; padding:12px;">
+          <div style="font-size:0.82rem; color:var(--ink-muted);">Sessão autenticada:</div>
+          <div id="sbUserEmailDisplay" style="font-weight:700; color:var(--accent-primary); font-size:0.9rem; margin:4px 0 10px; word-break:break-all;"></div>
+          <button type="button" class="btn btn-danger btn-sm" id="sbLogoutBtn">Sair da Conta</button>
+        </div>
+
+        <div id="sbFeedbackMsg" style="font-size:0.8rem; margin-top:10px; color:var(--ink-muted);"></div>
       </div>
 
       <div class="panel-box">
@@ -3895,8 +3946,9 @@
     alert('Aparência atualizada!');
   });
 
-  function saveSettings() {
+  function saveSettings(skipCloud = false) {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    if (!skipCloud) scheduleCloudSync();
   }
 
   // =========================================================================
@@ -4009,7 +4061,7 @@
 
       const thumbsHtml = coverThumbs.length > 0
         ? `<div class="book-cover-collage">
-            ${coverThumbs.map(src => `<div class="book-cover-thumb"><img src="${src}" alt="Jogo ${year}"></div>`).join('')}
+            ${coverThumbs.map(src => `<div class="book-cover-thumb"><img src="${sanitizeImageUrl(src)}" alt="Jogo ${year}"></div>`).join('')}
            </div>`
         : `<div style="height:76px; display:grid; place-items:center; border:1px dashed rgba(255,255,255,0.28); border-radius:8px; margin:10px 0; color:rgba(255,255,255,0.68); font-size:0.78rem; position:relative; z-index:4;">
             Volume vazio — clique para registrar jogos
@@ -4095,7 +4147,7 @@
     const previewImg = document.getElementById('coverPreviewImg');
 
     if (currentCoverDataUrl) {
-      previewImg.src = currentCoverDataUrl;
+      previewImg.src = sanitizeImageUrl(currentCoverDataUrl);
     } else {
       previewImg.src = generatePixelGameCover(title, genre, preset);
     }
@@ -4126,9 +4178,14 @@
   });
 
   document.getElementById('applyCoverUrlBtn').addEventListener('click', () => {
-    const url = document.getElementById('coverUrlInput').value.trim();
-    if (!url) return;
-    currentCoverDataUrl = url;
+    const rawUrl = document.getElementById('coverUrlInput').value.trim();
+    if (!rawUrl) return;
+    const safeUrl = sanitizeImageUrl(rawUrl, '');
+    if (!safeUrl) {
+      alert('URL de imagem inválida ou insegura. Use apenas links http://, https:// ou data:image/.');
+      return;
+    }
+    currentCoverDataUrl = safeUrl;
     refreshCoverPreview();
   });
 
@@ -4254,9 +4311,14 @@
 
   document.getElementById('addUrlBtn').addEventListener('click', () => {
     const input = document.getElementById('shotUrlInput');
-    const url = input.value.trim();
-    if (!url) return;
-    currentScreenshots.push({ src: url, caption: '' });
+    const rawUrl = input.value.trim();
+    if (!rawUrl) return;
+    const safeUrl = sanitizeImageUrl(rawUrl, '');
+    if (!safeUrl) {
+      alert('URL de screenshot inválida ou insegura. Use apenas links http://, https:// ou data:image/.');
+      return;
+    }
+    currentScreenshots.push({ src: safeUrl, caption: '' });
     input.value = '';
     renderPreviews();
   });
@@ -4270,7 +4332,7 @@
     document.getElementById('previewList').innerHTML = currentScreenshots.map((shot, idx) => `
       <div class="preview-item">
         <button type="button" class="remove-shot" onclick="removeShot(${idx})" title="Remover">✕</button>
-        <img src="${shot.src}" alt="Screenshot ${idx + 1}">
+        <img src="${sanitizeImageUrl(shot.src)}" alt="Screenshot ${idx + 1}">
         <input type="text" placeholder="Legenda da captura..." value="${escapeHtml(shot.caption)}" oninput="updateCaption(${idx}, this.value)">
       </div>
     `).join('');
@@ -4369,12 +4431,13 @@
     updateGamerHud();
   });
 
-  function saveGames() {
+  function saveGames(skipCloud = false) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
     } catch (err) {
       alert('Armazenamento local cheio devido ao tamanho das imagens. Exporte um Save JSON e remova fotos muito pesadas.');
     }
+    if (!skipCloud) scheduleCloudSync();
   }
 
   function updateNavBadges() {
@@ -4470,7 +4533,7 @@
             <div class="compact-cover-wrap">
               ${isPlat ? `<div class="compact-plat-gem" title="Platinado / Full Art">${PIXEL_ICONS.gem(13)}</div>` : ''}
               ${score !== null && game.status !== 'Backlog' ? `<div class="compact-score-pill">RANK ${rankInfo.rank}</div>` : ''}
-              <img src="${coverSrc}" alt="Capa de ${escapeHtml(game.title)}">
+              <img src="${sanitizeImageUrl(coverSrc)}" alt="Capa de ${escapeHtml(game.title)}">
             </div>
             <div class="compact-info">
               <h3 class="compact-title">${escapeHtml(game.title)}</h3>
@@ -4514,7 +4577,7 @@
       const mosaicHtml = shots.length === 0
         ? `<div class="card-scrap-collage"><div class="mosaic-placeholder"><span>Sem capturas ainda</span></div><span class="open-hint">Abrir →</span></div>`
         : `<div class="card-scrap-collage ${shots.length === 1 ? 'single' : ''}">
-            ${shots.map(s => `<div class="mini-polaroid"><img src="${s.src}" alt="${escapeHtml(game.title)}"></div>`).join('')}
+            ${shots.map(s => `<div class="mini-polaroid"><img src="${sanitizeImageUrl(s.src)}" alt="${escapeHtml(game.title)}"></div>`).join('')}
             <span class="open-hint">Abrir →</span>
           </div>`;
 
@@ -4533,7 +4596,7 @@
           <div class="card-media-showcase">
             <div class="game-box-art">
               <div class="game-box-art-header">${escapeHtml(game.platform)}</div>
-              <img src="${coverSrc}" alt="Capa de ${escapeHtml(game.title)}">
+              <img src="${sanitizeImageUrl(coverSrc)}" alt="Capa de ${escapeHtml(game.title)}">
             </div>
             ${mosaicHtml}
           </div>
@@ -4677,7 +4740,7 @@
           ${shots.map((s, idx) => `
             <figure class="pasted-polaroid" onclick="openLightbox(${game.id}, ${idx})">
               <div class="washi-tape"></div>
-              <img src="${s.src}" alt="Captura ${idx + 1}">
+              <img src="${sanitizeImageUrl(s.src)}" alt="Captura ${idx + 1}">
               <figcaption class="polaroid-hand-caption">${s.caption ? escapeHtml(s.caption) : `Captura #${idx + 1}`}</figcaption>
             </figure>
           `).join('')}
@@ -4708,7 +4771,7 @@
               <div class="book-hero-header">
                 <div class="book-detail-boxart">
                   <div class="game-box-art-header">${escapeHtml(game.platform)}</div>
-                  <img src="${coverSrc}" alt="Capa de ${escapeHtml(game.title)}">
+                  <img src="${sanitizeImageUrl(coverSrc)}" alt="Capa de ${escapeHtml(game.title)}">
                 </div>
                 <div>
                   <span class="book-date-stamp">JOGADOS EM ${game.year} • ${escapeHtml(game.genre || 'Aventura')} ${game.hoursPlayed ? `• ${game.hoursPlayed}h` : ''}</span>
@@ -4840,7 +4903,7 @@
 
   function updateLightbox() {
     const item = lightboxPhotos[lightboxIndex];
-    document.getElementById('lightboxImg').src = item.src;
+    document.getElementById('lightboxImg').src = sanitizeImageUrl(item.src);
     document.getElementById('lightboxCaption').textContent =
       item.caption ? `"${item.caption}" (${lightboxIndex + 1}/${lightboxPhotos.length})` : `Captura #${lightboxIndex + 1} de ${lightboxPhotos.length}`;
   }
@@ -4974,7 +5037,7 @@
 
         <div class="goty-main-winner" onclick="openGameDetail(${overallGoty.id})">
           <div style="display:flex; align-items:center; gap:16px;">
-            <img src="${getGameCoverSrc(overallGoty)}" alt="Capa" style="width:64px; height:84px; object-fit:cover; border-radius:6px; border:2px solid var(--accent-primary); flex-shrink:0;">
+            <img src="${sanitizeImageUrl(getGameCoverSrc(overallGoty))}" alt="Capa" style="width:64px; height:84px; object-fit:cover; border-radius:6px; border:2px solid var(--accent-primary); flex-shrink:0;">
             <div>
               <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--accent-primary); font-weight:800;">GAME OF THE YEAR ${targetYear} (VENCEDOR GERAL)</div>
               <div style="font-family:'Fraunces', serif; font-size:1.45rem; font-weight:700; color:#fff; margin:4px 0;">${escapeHtml(overallGoty.title)}</div>
@@ -5023,7 +5086,7 @@
             <div class="ranking-row" onclick="openGameDetail(${g.id})">
               <div style="display:flex; align-items:center; gap:12px; min-width:0;">
                 <span class="rank-pos ${topClass}">#${idx + 1}</span>
-                <img src="${getGameCoverSrc(g)}" alt="" style="width:36px; height:48px; object-fit:cover; border-radius:4px; border:1px solid var(--border-soft); flex-shrink:0;">
+                <img src="${sanitizeImageUrl(getGameCoverSrc(g))}" alt="" style="width:36px; height:48px; object-fit:cover; border-radius:4px; border:1px solid var(--border-soft); flex-shrink:0;">
                 <div style="min-width:0;">
                   <strong style="display:flex; align-items:center; gap:6px; font-size:0.95rem; word-break:break-word;">${escapeHtml(g.title)} ${g.status === 'Platinado' ? PIXEL_ICONS.trophy(14) : ''}</strong>
                   <span style="font-size:0.78rem; color:var(--ink-muted);">${escapeHtml(g.genre || 'Aventura')} • ${escapeHtml(g.platform)}</span>
@@ -5069,7 +5132,7 @@
       ? `<p style="color: var(--ink-muted); font-size: 0.9rem;">Nenhuma screenshot anexada em ${targetYear}.</p>`
       : moments.slice(0, 12).map(m => `
           <div class="recap-moment-item" onclick="openLightbox(${m.gameId}, ${m.idx})">
-            <img src="${m.src}" alt="${escapeHtml(m.gameTitle)}">
+            <img src="${sanitizeImageUrl(m.src)}" alt="${escapeHtml(m.gameTitle)}">
             <span>${escapeHtml(m.gameTitle)}</span>
           </div>
         `).join('');
@@ -5093,11 +5156,11 @@
     reader.onload = (ev) => {
       try {
         const parsed = JSON.parse(ev.target.result);
-        if (Array.isArray(parsed.games)) {
-          games = parsed.games;
-          if (parsed.settings) settings = { ...settings, ...parsed.settings };
-          if (!settings.customCategories) settings.customCategories = [];
-          if (!settings.customPlatforms) settings.customPlatforms = [];
+        if (parsed && Array.isArray(parsed.games)) {
+          games = sanitizeGamesArray(parsed.games);
+          if (parsed.settings && typeof parsed.settings === 'object') {
+            settings = sanitizeSettingsObject(parsed.settings);
+          }
           games.forEach(g => {
             if (g.genre) registerPersistentCategory(g.genre);
             if (g.platform) registerPersistentPlatform(g.platform);
@@ -5106,9 +5169,9 @@
           saveSettings();
           applySettings();
           switchView('diary');
-          alert(`Save carregado com sucesso! (${games.length} jogos restaurados)`);
+          alert(`Save validado e carregado com segurança! (${games.length} jogos restaurados)`);
         } else {
-          alert('Arquivo JSON inválido.');
+          alert('Arquivo JSON inválido: lista de jogos ausente.');
         }
       } catch {
         alert('Erro ao ler o arquivo JSON.');
@@ -5249,6 +5312,431 @@
     }[m]));
   }
 
+  // =========================================================================
+  // CAMADA DE SEGURANÇA (SANITIZAÇÃO DE URLS, SCHEMA JSON & SUPABASE RLS)
+  // =========================================================================
+  const SB_CONFIG_KEY = 'cozy_gaming_journal_sb_cfg_v1';
+  const DEFAULT_SB_URL = 'https://adlvfbgbudbfomukhani.supabase.co';
+  const FALLBACK_PIXEL_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="100"><rect width="100%" height="100%" fill="#0f131c"/><text x="80" y="54" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="11">IMAGEM BLOQUEADA</text></svg>'
+  );
+
+  function sanitizeImageUrl(url, fallback = FALLBACK_PIXEL_IMG) {
+    if (typeof url !== 'string') return fallback;
+    const trimmed = url.trim();
+    if (!trimmed) return fallback;
+    if (/^data:image\/(png|jpeg|jpg|gif|webp|svg\+xml);/i.test(trimmed)) {
+      return trimmed;
+    }
+    try {
+      const parsed = new URL(trimmed, window.location.origin);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        return parsed.href;
+      }
+    } catch (_) {}
+    return fallback;
+  }
+
+  function sanitizeGameRecord(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const allowedStatuses = ['Platinado', 'Zerado', 'Jogando', 'Backlog', 'Pausado'];
+    const status = allowedStatuses.includes(raw.status) ? raw.status : 'Backlog';
+    const yearNum = Number(raw.year);
+    const validYear = Number.isFinite(yearNum) && yearNum >= 1980 && yearNum <= 2099 ? Math.round(yearNum) : new Date().getFullYear();
+    const diffNum = Number(raw.difficulty);
+    const scoreNum = Number(raw.finalScore);
+
+    const clampOpt = (v) => {
+      if (v === null || v === undefined || v === '') return null;
+      const n = Number(v);
+      return Number.isFinite(n) ? Math.min(10, Math.max(0, n)) : null;
+    };
+
+    const rawExtra = (raw.extraScores && typeof raw.extraScores === 'object') ? raw.extraScores : {};
+    const rawShots = Array.isArray(raw.screenshots) ? raw.screenshots : [];
+    const safeShots = rawShots
+      .map(s => {
+        if (!s || typeof s !== 'object') return null;
+        const safeSrc = sanitizeImageUrl(s.src, '');
+        if (!safeSrc) return null;
+        return {
+          src: safeSrc,
+          caption: String(s.caption || '').slice(0, 200)
+        };
+      })
+      .filter(Boolean)
+      .slice(0, 30);
+
+    return {
+      id: Number.isFinite(Number(raw.id)) ? Number(raw.id) : Date.now() + Math.floor(Math.random() * 10000),
+      title: String(raw.title || 'Jogo sem título').trim().slice(0, 140),
+      genre: String(raw.genre || 'Aventura').trim().slice(0, 60),
+      year: validYear,
+      platform: String(raw.platform || 'PC').trim().slice(0, 60),
+      status,
+      hoursPlayed: (raw.hoursPlayed !== null && raw.hoursPlayed !== undefined && raw.hoursPlayed !== '' && Number.isFinite(Number(raw.hoursPlayed)))
+        ? Math.max(0, Math.min(99999, Number(raw.hoursPlayed)))
+        : null,
+      verdict: String(raw.verdict || 'Amei demais 🔥').slice(0, 60),
+      coverPreset: String(raw.coverPreset || 'auto').slice(0, 30),
+      coverImage: raw.coverImage ? sanitizeImageUrl(raw.coverImage, '') : '',
+      difficulty: Number.isFinite(diffNum) ? Math.min(5, Math.max(0, diffNum)) : 3,
+      finalScore: Number.isFinite(scoreNum) ? Math.min(10, Math.max(0, scoreNum)) : 8.5,
+      extraScores: {
+        gameplay: clampOpt(rawExtra.gameplay),
+        story: clampOpt(rawExtra.story),
+        art: clampOpt(rawExtra.art),
+        soundtrack: clampOpt(rawExtra.soundtrack)
+      },
+      liked: String(raw.liked || '').slice(0, 3000),
+      disliked: String(raw.disliked || '').slice(0, 3000),
+      notes: String(raw.notes || '').slice(0, 5000),
+      screenshots: safeShots,
+      createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : new Date().toISOString()
+    };
+  }
+
+  function sanitizeGamesArray(arr) {
+    if (!Array.isArray(arr)) return [];
+    return arr.map(sanitizeGameRecord).filter(Boolean);
+  }
+
+  function sanitizeSettingsObject(raw) {
+    const allowedThemes = ['neon-grid', 'tactical', 'ember'];
+    const safeYearStyles = {};
+    if (raw.yearStyles && typeof raw.yearStyles === 'object') {
+      Object.entries(raw.yearStyles).forEach(([k, v]) => {
+        if (/^\d{4}$/.test(k) && typeof v === 'string') safeYearStyles[k] = v.slice(0, 30);
+      });
+    }
+    return {
+      theme: allowedThemes.includes(raw.theme) ? raw.theme : settings.theme,
+      title: typeof raw.title === 'string' && raw.title.trim() ? raw.title.trim().slice(0, 60) : settings.title,
+      subtitle: typeof raw.subtitle === 'string' ? raw.subtitle.trim().slice(0, 140) : settings.subtitle,
+      yearStyles: safeYearStyles,
+      customYears: Array.isArray(raw.customYears)
+        ? [...new Set(raw.customYears.map(Number).filter(y => Number.isFinite(y) && y >= 1980 && y <= 2099))]
+        : [],
+      customCategories: Array.isArray(raw.customCategories)
+        ? [...new Set(raw.customCategories.map(c => String(c).trim().slice(0, 60)).filter(Boolean))]
+        : [],
+      customPlatforms: Array.isArray(raw.customPlatforms)
+        ? [...new Set(raw.customPlatforms.map(p => String(p).trim().slice(0, 60)).filter(Boolean))]
+        : [],
+      catalogViewMode: raw.catalogViewMode === 'compact' ? 'compact' : 'detailed'
+    };
+  }
+
+  // Sanitiza dados já carregados do localStorage ao iniciar
+  games = sanitizeGamesArray(games);
+  settings = sanitizeSettingsObject(settings);
+
+  // =========================================================================
+  // INTEGRAÇÃO SUPABASE (AUTH + RLS + REALTIME EM public.game_libraries)
+  // =========================================================================
+  let sbConfig = (() => {
+    try {
+      return JSON.parse(localStorage.getItem(SB_CONFIG_KEY)) || { url: DEFAULT_SB_URL, anonKey: '' };
+    } catch {
+      return { url: DEFAULT_SB_URL, anonKey: '' };
+    }
+  })();
+
+  let sbClient = null;
+  let sbSession = null;
+  let sbChannel = null;
+  let cloudSyncTimer = null;
+  let isApplyingRemote = false;
+
+  function setCloudStatus(state, text) {
+    const dot = document.getElementById('cloudStatusDot');
+    const label = document.getElementById('cloudStatusText');
+    if (!dot || !label) return;
+    const colors = {
+      offline: '#94a3b8',
+      connecting: '#facc15',
+      synced: '#4ade80',
+      error: '#ff2a85'
+    };
+    dot.style.background = colors[state] || colors.offline;
+    dot.style.boxShadow = state === 'synced' ? '0 0 8px #4ade80' : 'none';
+    label.textContent = text;
+  }
+
+  function setSbFeedback(msg, isError = false) {
+    const el = document.getElementById('sbFeedbackMsg');
+    if (!el) return;
+    el.style.color = isError ? '#ff6aa8' : 'var(--accent-primary)';
+    el.textContent = msg;
+  }
+
+  function updateSbAuthUI() {
+    const loggedOutBox = document.getElementById('sbAuthLoggedOut');
+    const loggedInBox = document.getElementById('sbAuthLoggedIn');
+    const emailDisp = document.getElementById('sbUserEmailDisplay');
+    if (!loggedOutBox || !loggedInBox) return;
+
+    if (sbSession && sbSession.user) {
+      loggedOutBox.style.display = 'none';
+      loggedInBox.style.display = 'block';
+      emailDisp.textContent = sbSession.user.email || sbSession.user.id;
+      setCloudStatus('synced', 'Cloud RLS Ativo');
+    } else {
+      loggedOutBox.style.display = 'block';
+      loggedInBox.style.display = 'none';
+      setCloudStatus(sbClient ? 'connecting' : 'offline', sbClient ? 'Aguardando Login' : 'Local / Offline');
+    }
+  }
+
+  async function initSupabaseClient() {
+    const urlInput = document.getElementById('sbUrlInput');
+    const keyInput = document.getElementById('sbAnonKeyInput');
+    if (urlInput) urlInput.value = sbConfig.url || DEFAULT_SB_URL;
+    if (keyInput) keyInput.value = sbConfig.anonKey || '';
+
+    if (!window.supabase || !sbConfig.url || !sbConfig.anonKey) {
+      sbClient = null;
+      sbSession = null;
+      updateSbAuthUI();
+      return;
+    }
+
+    try {
+      const parsedUrl = new URL(sbConfig.url);
+      if (parsedUrl.protocol !== 'https:') {
+        setSbFeedback('A URL do Supabase deve usar HTTPS.', true);
+        return;
+      }
+      sbClient = window.supabase.createClient(parsedUrl.origin, sbConfig.anonKey, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      });
+
+      const { data } = await sbClient.auth.getSession();
+      sbSession = data?.session || null;
+      updateSbAuthUI();
+
+      sbClient.auth.onAuthStateChange(async (_event, session) => {
+        sbSession = session;
+        updateSbAuthUI();
+        if (session?.user) {
+          await pullFromSupabase();
+          subscribeRealtimeLibrary();
+        } else if (sbChannel) {
+          sbClient.removeChannel(sbChannel);
+          sbChannel = null;
+        }
+      });
+
+      if (sbSession?.user) {
+        await pullFromSupabase();
+        subscribeRealtimeLibrary();
+      }
+    } catch (err) {
+      setCloudStatus('error', 'Erro Supabase');
+      setSbFeedback('Falha ao inicializar cliente Supabase: ' + (err.message || err), true);
+    }
+  }
+
+  async function pullFromSupabase() {
+    if (!sbClient || !sbSession?.user) return;
+    setCloudStatus('connecting', 'Sincronizando...');
+    try {
+      const userId = sbSession.user.id;
+      const { data, error } = await sbClient
+        .from('game_libraries')
+        .select('games, settings, updated_at')
+        .eq('user_id', userId)
+        .maybeSingle();
+
+      if (error) {
+        setCloudStatus('error', 'Erro Permissão RLS');
+        setSbFeedback('Erro ao ler game_libraries: ' + error.message, true);
+        return;
+      }
+
+      if (data) {
+        isApplyingRemote = true;
+        if (Array.isArray(data.games)) {
+          games = sanitizeGamesArray(data.games);
+        }
+        if (data.settings && typeof data.settings === 'object') {
+          settings = sanitizeSettingsObject(data.settings);
+        }
+        games.forEach(g => {
+          if (g.genre) registerPersistentCategory(g.genre);
+          if (g.platform) registerPersistentPlatform(g.platform);
+        });
+        saveGames(true);
+        saveSettings(true);
+        applySettings();
+        if (activeDetailId) {
+          openGameDetail(activeDetailId);
+        } else if (currentView === 'diary' && selectedBookYear !== null) {
+          renderGames();
+        } else if (currentView === 'diary') {
+          renderBookshelf();
+        } else if (currentView === 'backlog') {
+          renderGames();
+        } else if (currentView === 'recap') {
+          renderRecap();
+        }
+        isApplyingRemote = false;
+        setCloudStatus('synced', 'Sincronizado');
+        setSbFeedback('Biblioteca sincronizada com Supabase (' + games.length + ' jogos).');
+      } else {
+        await pushToSupabase();
+      }
+    } catch (err) {
+      isApplyingRemote = false;
+      setCloudStatus('error', 'Falha de Rede');
+      setSbFeedback('Erro na sincronização: ' + (err.message || err), true);
+    }
+  }
+
+  async function pushToSupabase() {
+    if (!sbClient || !sbSession?.user || isApplyingRemote) return;
+    setCloudStatus('connecting', 'Enviando Save...');
+    try {
+      const userId = sbSession.user.id;
+      const payload = {
+        user_id: userId,
+        games: sanitizeGamesArray(games),
+        settings: sanitizeSettingsObject(settings),
+        updated_at: new Date().toISOString()
+      };
+
+      const { error } = await sbClient
+        .from('game_libraries')
+        .upsert(payload, { onConflict: 'user_id' });
+
+      if (error) {
+        setCloudStatus('error', 'Erro Permissão RLS');
+        setSbFeedback('Erro ao salvar no Supabase (verifique políticas RLS): ' + error.message, true);
+        return;
+      }
+
+      setCloudStatus('synced', 'Sincronizado');
+      setSbFeedback('Alterações salvas na nuvem às ' + new Date().toLocaleTimeString() + '.');
+    } catch (err) {
+      setCloudStatus('error', 'Erro ao Enviar');
+      setSbFeedback('Falha ao enviar para Supabase: ' + (err.message || err), true);
+    }
+  }
+
+  function scheduleCloudSync() {
+    if (!sbClient || !sbSession?.user || isApplyingRemote) return;
+    clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = setTimeout(() => {
+      pushToSupabase();
+    }, 800);
+  }
+
+  function subscribeRealtimeLibrary() {
+    if (!sbClient || !sbSession?.user) return;
+    if (sbChannel) {
+      sbClient.removeChannel(sbChannel);
+    }
+    const userId = sbSession.user.id;
+    sbChannel = sbClient
+      .channel('game_libraries_user_' + userId)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'game_libraries', filter: `user_id=eq.${userId}` },
+        (payload) => {
+          const row = payload.new;
+          if (!row) return;
+          isApplyingRemote = true;
+          if (Array.isArray(row.games)) games = sanitizeGamesArray(row.games);
+          if (row.settings && typeof row.settings === 'object') settings = sanitizeSettingsObject(row.settings);
+          saveGames(true);
+          saveSettings(true);
+          applySettings();
+          if (currentView === 'diary' && selectedBookYear === null && !activeDetailId) {
+            renderBookshelf();
+          } else if (!activeDetailId && (currentView === 'diary' || currentView === 'backlog')) {
+            renderGames();
+          }
+          isApplyingRemote = false;
+          setCloudStatus('synced', 'Realtime Atualizado');
+        }
+      )
+      .subscribe();
+  }
+
+  document.getElementById('saveSbConfigBtn').addEventListener('click', async () => {
+    const url = document.getElementById('sbUrlInput').value.trim();
+    const anonKey = document.getElementById('sbAnonKeyInput').value.trim();
+    if (!url || !anonKey) {
+      setSbFeedback('Preencha a Project URL e a Publishable/Anon Key do Supabase.', true);
+      return;
+    }
+    sbConfig = { url, anonKey };
+    localStorage.setItem(SB_CONFIG_KEY, JSON.stringify(sbConfig));
+    setSbFeedback('Configuração salva. Conectando...');
+    await initSupabaseClient();
+  });
+
+  document.getElementById('syncNowBtn').addEventListener('click', async () => {
+    if (!sbClient || !sbSession?.user) {
+      setSbFeedback('Conecte o Supabase e entre com sua conta antes de sincronizar.', true);
+      return;
+    }
+    await pushToSupabase();
+  });
+
+  document.getElementById('sbLoginBtn').addEventListener('click', async () => {
+    if (!sbClient) {
+      setSbFeedback('Salve a URL e a Key do Supabase primeiro.', true);
+      return;
+    }
+    const email = document.getElementById('sbEmailInput').value.trim();
+    const password = document.getElementById('sbPasswordInput').value;
+    if (!email || !password) {
+      setSbFeedback('Informe e-mail e senha.', true);
+      return;
+    }
+    setSbFeedback('Autenticando...');
+    const { error } = await sbClient.auth.signInWithPassword({ email, password });
+    if (error) {
+      setSbFeedback('Erro no login: ' + error.message, true);
+    } else {
+      document.getElementById('sbPasswordInput').value = '';
+      setSbFeedback('Login realizado com sucesso!');
+    }
+  });
+
+  document.getElementById('sbSignupBtn').addEventListener('click', async () => {
+    if (!sbClient) {
+      setSbFeedback('Salve a URL e a Key do Supabase primeiro.', true);
+      return;
+    }
+    const email = document.getElementById('sbEmailInput').value.trim();
+    const password = document.getElementById('sbPasswordInput').value;
+    if (!email || password.length < 6) {
+      setSbFeedback('Informe um e-mail válido e senha com pelo menos 6 caracteres.', true);
+      return;
+    }
+    setSbFeedback('Criando conta...');
+    const { error } = await sbClient.auth.signUp({ email, password });
+    if (error) {
+      setSbFeedback('Erro ao criar conta: ' + error.message, true);
+    } else {
+      setSbFeedback('Conta criada! Verifique seu e-mail se a confirmação estiver ativa ou faça login.');
+    }
+  });
+
+  document.getElementById('sbLogoutBtn').addEventListener('click', async () => {
+    if (!sbClient) return;
+    await sbClient.auth.signOut();
+    sbSession = null;
+    updateSbAuthUI();
+    setSbFeedback('Sessão encerrada.');
+  });
+
   // Sincroniza categorias já presentes em jogos existentes ao iniciar
   games.forEach(g => {
     if (g.genre) registerPersistentCategory(g.genre);
@@ -5258,6 +5746,7 @@
   injectStaticPixelIcons();
   applySettings();
   switchView('diary');
+  initSupabaseClient();
 </script>
 </body>
 </html>
