@@ -4692,6 +4692,34 @@
       return data.publicUrl;
     }
 
+    function extractStoragePathFromPublicUrl(url) {
+      if (!url || typeof url !== 'string') return null;
+      const marker = `/storage/v1/object/public/${STORAGE_BUCKET}/`;
+      const idx = url.indexOf(marker);
+      if (idx === -1) return null;
+      return decodeURIComponent(url.slice(idx + marker.length).split('?')[0]);
+    }
+
+    async function deleteGameImagesFromStorage(gameObj) {
+      if (!supabaseClient || !gameObj) return;
+      const candidateUrls = [
+        gameObj.coverImage,
+        ...(Array.isArray(gameObj.screenshots) ? gameObj.screenshots.map(s => s && s.src) : [])
+      ];
+      const paths = [...new Set(
+        candidateUrls.map(extractStoragePathFromPublicUrl).filter(Boolean)
+      )];
+      if (!paths.length) return;
+
+      const { error } = await supabaseClient.storage
+        .from(STORAGE_BUCKET)
+        .remove(paths);
+
+      if (error) {
+        console.warn('Não foi possível remover imagens do Storage:', error.message);
+      }
+    }
+
     document.getElementById('shotFiles').addEventListener('change', async (e) => {
       const files = Array.from(e.target.files);
       if (!files.length) return;
@@ -5293,7 +5321,10 @@
         if (!confirm('Tem certeza que deseja excluir este registro do diário?')) return;
         const deletedGame = games.find(g => g.id === id);
         try {
-          if (deletedGame) await persistGameToSupabase(deletedGame, 'delete');
+          if (deletedGame) {
+            await persistGameToSupabase(deletedGame, 'delete');
+            await deleteGameImagesFromStorage(deletedGame);
+          }
           games = games.filter(g => g.id !== id);
           saveGames();
           updateNavBadges();
