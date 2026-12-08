@@ -3071,7 +3071,11 @@
             <label for="customSubtitleInput">Subtítulo / Frase</label>
             <input type="text" id="customSubtitleInput" placeholder="Ex: Biblioteca de volumes anuais, capas colecionáveis e platinas">
           </div>
-          <button class="btn btn-primary" id="saveSettingsBtn" style="margin-top: 16px;">Salvar Aparência</button>
+          <div class="form-group" style="margin-top: 12px;">
+            <label for="rawgApiKeyInput">Chave API RAWG <span class="hint">(opcional — para buscar capas oficiais pelo nome)</span></label>
+            <input type="text" id="rawgApiKeyInput" placeholder="Cole sua chave gratuita de rawg.io/apidocs">
+          </div>
+          <button class="btn btn-primary" id="saveSettingsBtn" style="margin-top: 16px;">Salvar Aparência & API</button>
         </div>
 
         <div class="panel-box">
@@ -3141,7 +3145,11 @@
         <div class="form-grid">
           <div class="form-group">
             <label for="title">Nome do Jogo *</label>
-            <input type="text" id="title" required placeholder="Ex: Path of Exile 2, Clair Obscur, Black Myth: Wukong...">
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="text" id="title" required placeholder="Ex: Path of Exile 2, Clair Obscur, Black Myth: Wukong..." style="flex:1;">
+              <button type="button" class="btn btn-secondary btn-sm" id="fetchCoverApiBtn" title="Buscar capa e metadados pelo nome do jogo">Buscar Capa</button>
+            </div>
+            <span id="coverApiStatus" style="font-size:0.75rem; color:var(--ink-muted); display:none;"></span>
           </div>
 
           <div class="form-group">
@@ -3398,6 +3406,7 @@
     if (!settings.customCategories) settings.customCategories = [];
     if (!settings.customPlatforms) settings.customPlatforms = [];
     if (!settings.catalogViewMode) settings.catalogViewMode = 'detailed';
+    if (settings.rawgApiKey === undefined) settings.rawgApiKey = '';
 
     // =========================================================================
     // AUTENTICAÇÃO E VALIDAÇÃO SEMPRE NO SUPABASE
@@ -4245,6 +4254,8 @@
 
       document.getElementById('customTitleInput').value = settings.title;
       document.getElementById('customSubtitleInput').value = settings.subtitle;
+      const rawgInput = document.getElementById('rawgApiKeyInput');
+      if (rawgInput) rawgInput.value = settings.rawgApiKey || '';
 
       document.querySelectorAll('.theme-option').forEach(el => {
         el.classList.toggle('active', el.dataset.themeChoice === settings.theme);
@@ -4264,9 +4275,11 @@
     document.getElementById('saveSettingsBtn').addEventListener('click', () => {
       settings.title = document.getElementById('customTitleInput').value.trim() || "GAMER'S JOURNAL";
       settings.subtitle = document.getElementById('customSubtitleInput').value.trim() || 'Biblioteca de volumes anuais, capas colecionáveis e platinas';
+      const rawgInput = document.getElementById('rawgApiKeyInput');
+      if (rawgInput) settings.rawgApiKey = rawgInput.value.trim();
       saveSettings();
       applySettings();
-      alert('Aparência atualizada!');
+      alert('Configurações atualizadas!');
     });
 
     function saveSettings() {
@@ -4516,12 +4529,135 @@
       refreshCoverPreview();
     });
 
+    function mapApiGenreToCategory(rawGenreName) {
+      const g = (rawGenreName || '').toLowerCase();
+      if (g.includes('rpg') || g.includes('role-playing')) return 'RPG';
+      if (g.includes('action')) return 'Ação';
+      if (g.includes('adventure')) return 'Aventura';
+      if (g.includes('platformer') || g.includes('metroidvania')) return 'Plataforma / Metroidvania';
+      if (g.includes('strategy') || g.includes('tactical')) return 'Estratégia / Tático';
+      if (g.includes('horror') || g.includes('survival')) return 'Terror / Survival';
+      if (g.includes('racing') || g.includes('sports')) return 'Corrida / Esportes';
+      if (g.includes('indie') || g.includes('puzzle')) return 'Indie / Puzzle';
+      return null;
+    }
+
+    async function fetchGameCoverFromApi() {
+      const titleVal = document.getElementById('title').value.trim();
+      const statusEl = document.getElementById('coverApiStatus');
+      const btnEl = document.getElementById('fetchCoverApiBtn');
+
+      if (!titleVal) {
+        statusEl.style.display = 'block';
+        statusEl.style.color = '#ff85b8';
+        statusEl.textContent = 'Digite o nome do jogo antes de buscar a capa.';
+        return;
+      }
+
+      btnEl.disabled = true;
+      btnEl.textContent = 'Buscando...';
+      statusEl.style.display = 'block';
+      statusEl.style.color = 'var(--accent-primary)';
+      statusEl.textContent = `Procurando capa para "${titleVal}"...`;
+
+      try {
+        let apiKey = (settings.rawgApiKey || '').trim();
+        let foundCover = '';
+        let foundTitle = '';
+        let foundYear = null;
+        let foundGenre = null;
+
+        // 1) Se houver chave RAWG configurada, consulta RAWG diretamente
+        if (apiKey) {
+          const rawgUrl = `https://api.rawg.io/api/games?key=${encodeURIComponent(apiKey)}&search=${encodeURIComponent(titleVal)}&page_size=1`;
+          const resp = await fetch(rawgUrl);
+          if (!resp.ok) throw new Error(`RAWG HTTP ${resp.status}`);
+          const data = await resp.json();
+          const hit = data && Array.isArray(data.results) ? data.results[0] : null;
+          if (hit) {
+            foundCover = hit.background_image || '';
+            foundTitle = hit.name || '';
+            if (hit.released) foundYear = Number(hit.released.slice(0, 4));
+            if (Array.isArray(hit.genres) && hit.genres[0]) {
+              foundGenre = mapApiGenreToCategory(hit.genres[0].name);
+            }
+          }
+        }
+
+        // 2) Fallback sem chave: consulta catálogo público Steam Store via proxy CORS read-only (AllOrigins)
+        if (!foundCover) {
+          const steamSearchUrl = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(titleVal)}&l=english&cc=US`;
+          const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(steamSearchUrl)}`;
+          const resp = await fetch(proxyUrl);
+          if (resp.ok) {
+            const wrapped = await resp.json();
+            const parsed = wrapped && wrapped.contents ? JSON.parse(wrapped.contents) : null;
+            const item = parsed && Array.isArray(parsed.items) ? parsed.items[0] : null;
+            if (item && item.id) {
+              // Capa vertical oficial 600x900 da Steam (ideal para o formato Box Art)
+              foundCover = `https://cdn.akamai.steamstatic.com/steam/apps/${item.id}/library_600x900.jpg`;
+              foundTitle = item.name || '';
+            }
+          }
+        }
+
+        if (!foundCover) {
+          statusEl.style.color = '#fde047';
+          statusEl.textContent = 'Nenhuma capa encontrada automaticamente. Você pode colar a URL, subir arquivo ou usar a chave RAWG em Temas & Backup.';
+          return;
+        }
+
+        currentCoverDataUrl = foundCover;
+        document.getElementById('coverUrlInput').value = foundCover;
+        if (foundTitle) {
+          document.getElementById('title').value = foundTitle;
+        }
+        if (foundYear && !document.getElementById('editingGameId').value) {
+          document.getElementById('year').value = foundYear;
+        }
+        if (foundGenre) {
+          const gSel = document.getElementById('genreSelect');
+          if (Array.from(gSel.options).some(o => o.value === foundGenre)) {
+            gSel.value = foundGenre;
+            document.getElementById('customGenre').style.display = 'none';
+          }
+        }
+
+        refreshCoverPreview();
+        statusEl.style.color = '#4ade80';
+        statusEl.textContent = `Capa aplicada${foundTitle ? `: ${foundTitle}` : ''}! (Se a capa vertical não existir, cole outra URL ou suba imagem.)`;
+      } catch (err) {
+        statusEl.style.color = '#ff85b8';
+        statusEl.textContent = `Não foi possível consultar a API agora (${err.message}).`;
+      } finally {
+        btnEl.disabled = false;
+        btnEl.textContent = 'Buscar Capa';
+      }
+    }
+
+    document.getElementById('fetchCoverApiBtn').addEventListener('click', fetchGameCoverFromApi);
+
+    // Fallback automático caso a capa vertical 600x900 da Steam não exista para um título específico (tenta header horizontal)
+    document.getElementById('coverPreviewImg').addEventListener('error', function () {
+      if (this.src && this.src.includes('/library_600x900.jpg')) {
+        const fallbackHeader = this.src.replace('/library_600x900.jpg', '/header.jpg');
+        currentCoverDataUrl = fallbackHeader;
+        document.getElementById('coverUrlInput').value = fallbackHeader;
+        this.src = fallbackHeader;
+      }
+    });
+
     function openModal(gameToEdit = null) {
       requireSupabaseAuth(async () => {
         gameForm.reset();
         document.getElementById('customPlatform').style.display = 'none';
         document.getElementById('customGenre').style.display = 'none';
         currentCoverDataUrl = '';
+        const coverApiStatus = document.getElementById('coverApiStatus');
+        if (coverApiStatus) {
+          coverApiStatus.style.display = 'none';
+          coverApiStatus.textContent = '';
+        }
 
         populateModalSelectOptions();
 
