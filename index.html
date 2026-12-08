@@ -4644,6 +4644,10 @@
         document.getElementById('title').value = item.name;
       }
 
+      if (item.year && !isEditing) {
+        document.getElementById('year').value = item.year;
+      }
+
       if (Array.isArray(item.genres) && item.genres.length) {
         for (const rawG of item.genres) {
           const mappedG = mapApiGenreToCategory(rawG);
@@ -4665,6 +4669,20 @@
           pSel.value = mappedPlat;
           document.getElementById('customPlatform').style.display = 'none';
         }
+      }
+
+      const notesEl = document.getElementById('notes');
+      if (item.summary && !notesEl.value.trim()) {
+        notesEl.value = item.summary.trim();
+      }
+
+      if (Array.isArray(item.screenshots) && item.screenshots.length && currentScreenshots.length === 0) {
+        currentScreenshots = item.screenshots.slice(0, 4).map(s => ({
+          src: s.src,
+          caption: s.caption || ''
+        }));
+        renderPreviews();
+      }
 
       document.querySelectorAll('.igdb-pick-card').forEach((card, cIdx) => {
         card.classList.toggle('selected', cIdx === idx);
