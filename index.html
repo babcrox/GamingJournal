@@ -2508,6 +2508,75 @@
       min-height: 78px;
     }
 
+    /* Seletor Visual de Resultados IGDB / API */
+    .igdb-results-drawer {
+      margin-top: 10px;
+      background: var(--bg-paper-alt);
+      border: 1.5px solid var(--accent-primary);
+      border-radius: 10px;
+      padding: 10px;
+      display: none;
+    }
+    .igdb-results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+    }
+    .igdb-results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      gap: 8px;
+    }
+    .igdb-pick-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+      text-align: left;
+      padding: 0;
+      color: var(--ink-main);
+    }
+    .igdb-pick-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-primary);
+    }
+    .igdb-pick-card.selected {
+      border-color: #4ade80;
+      box-shadow: 0 0 0 1px #4ade80;
+    }
+    .igdb-pick-card img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      display: block;
+      background: #090c14;
+    }
+    .igdb-pick-meta {
+      padding: 5px 6px;
+      font-size: 0.68rem;
+      line-height: 1.25;
+    }
+    .igdb-pick-title {
+      font-weight: 700;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .igdb-pick-year {
+      color: var(--ink-muted);
+      margin-top: 2px;
+      font-size: 0.64rem;
+    }
+
     /* Seletor de Capa do Jogo no Formulário */
     .cover-editor-box {
       background: var(--bg-paper-alt);
@@ -3147,9 +3216,16 @@
             <label for="title">Nome do Jogo *</label>
             <div style="display:flex; gap:6px; align-items:center;">
               <input type="text" id="title" required placeholder="Ex: Path of Exile 2, Clair Obscur, Black Myth: Wukong..." style="flex:1;">
-              <button type="button" class="btn btn-secondary btn-sm" id="fetchCoverApiBtn" title="Buscar capa e metadados pelo nome do jogo">Buscar Capa</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="fetchCoverApiBtn" title="Buscar capa oficial (IGDB) e metadados pelo nome do jogo">Buscar Capa</button>
             </div>
             <span id="coverApiStatus" style="font-size:0.75rem; color:var(--ink-muted); display:none;"></span>
+            <div class="igdb-results-drawer" id="igdbResultsDrawer">
+              <div class="igdb-results-header">
+                <span id="igdbResultsSourceLabel">Resultados IGDB</span>
+                <button type="button" class="mini-hud-clear" id="closeIgdbDrawerBtn">Fechar</button>
+              </div>
+              <div class="igdb-results-grid" id="igdbResultsGrid"></div>
+            </div>
           </div>
 
           <div class="form-group">
@@ -3406,7 +3482,7 @@
     if (!settings.customCategories) settings.customCategories = [];
     if (!settings.customPlatforms) settings.customPlatforms = [];
     if (!settings.catalogViewMode) settings.catalogViewMode = 'detailed';
-    if (settings.rawgApiKey === undefined) settings.rawgApiKey = '';
+    if (settings.rawgApiKey === undefined || settings.rawgApiKey === '') settings.rawgApiKey = 'd7ab12c5dfe14b28a308b6a8fada29bb';
 
     // =========================================================================
     // AUTENTICAÇÃO E VALIDAÇÃO SEMPRE NO SUPABASE
@@ -4529,23 +4605,134 @@
       refreshCoverPreview();
     });
 
+    let lastApiSearchResults = [];
+
     function mapApiGenreToCategory(rawGenreName) {
       const g = (rawGenreName || '').toLowerCase();
-      if (g.includes('rpg') || g.includes('role-playing')) return 'RPG';
-      if (g.includes('action')) return 'Ação';
-      if (g.includes('adventure')) return 'Aventura';
-      if (g.includes('platformer') || g.includes('metroidvania')) return 'Plataforma / Metroidvania';
-      if (g.includes('strategy') || g.includes('tactical')) return 'Estratégia / Tático';
+      if (g.includes('role-playing') || g.includes('rpg')) return 'RPG';
+      if (g.includes('hack and slash') || g.includes('fighting') || g.includes('shooter') || g.includes('action')) return 'Ação';
+      if (g.includes('adventure') || g.includes('visual novel')) return 'Aventura';
+      if (g.includes('platform') || g.includes('metroidvania')) return 'Plataforma / Metroidvania';
+      if (g.includes('strategy') || g.includes('tactical') || g.includes('turn-based') || g.includes('real time strategy')) return 'Estratégia / Tático';
       if (g.includes('horror') || g.includes('survival')) return 'Terror / Survival';
-      if (g.includes('racing') || g.includes('sports')) return 'Corrida / Esportes';
-      if (g.includes('indie') || g.includes('puzzle')) return 'Indie / Puzzle';
+      if (g.includes('racing') || g.includes('sport')) return 'Corrida / Esportes';
+      if (g.includes('indie') || g.includes('puzzle') || g.includes('arcade')) return 'Indie / Puzzle';
       return null;
     }
+
+    function mapApiPlatformsToJournal(rawPlatforms) {
+      if (!Array.isArray(rawPlatforms) || !rawPlatforms.length) return null;
+      const joined = rawPlatforms.join(' | ').toLowerCase();
+      if (joined.includes('pc') || joined.includes('windows') || joined.includes('linux') || joined.includes('mac')) return 'PC';
+      if (joined.includes('nintendo') || joined.includes('switch') || joined.includes('3ds') || joined.includes('snes')) return 'Nintendo';
+      if (joined.includes('playstation') || joined.includes('ps5') || joined.includes('ps4') || joined.includes('ps2') || joined.includes('ps1')) return 'PlayStation';
+      if (joined.includes('xbox')) return 'Xbox';
+      return null;
+    }
+
+    function applySelectedApiGame(item, idx = 0) {
+      if (!item) return;
+      const isEditing = Boolean(document.getElementById('editingGameId').value);
+
+      if (item.coverUrl) {
+        currentCoverDataUrl = item.coverUrl;
+        document.getElementById('coverUrlInput').value = item.coverUrl;
+        refreshCoverPreview();
+      }
+
+      if (item.name) {
+        document.getElementById('title').value = item.name;
+      }
+
+      if (item.year && !isEditing) {
+        document.getElementById('year').value = item.year;
+      }
+
+      if (Array.isArray(item.genres) && item.genres.length) {
+        for (const rawG of item.genres) {
+          const mappedG = mapApiGenreToCategory(rawG);
+          if (mappedG) {
+            const gSel = document.getElementById('genreSelect');
+            if (Array.from(gSel.options).some(o => o.value === mappedG)) {
+              gSel.value = mappedG;
+              document.getElementById('customGenre').style.display = 'none';
+              break;
+            }
+          }
+        }
+      }
+
+      const mappedPlat = mapApiPlatformsToJournal(item.platforms);
+      if (mappedPlat && !isEditing) {
+        const pSel = document.getElementById('platformSelect');
+        if (Array.from(pSel.options).some(o => o.value === mappedPlat)) {
+          pSel.value = mappedPlat;
+          document.getElementById('customPlatform').style.display = 'none';
+        }
+      }
+
+      const notesEl = document.getElementById('notes');
+      if (item.summary && !notesEl.value.trim()) {
+        notesEl.value = item.summary.trim();
+      }
+
+      if (Array.isArray(item.screenshots) && item.screenshots.length && currentScreenshots.length === 0) {
+        currentScreenshots = item.screenshots.slice(0, 4).map(s => ({
+          src: s.src,
+          caption: s.caption || ''
+        }));
+        renderPreviews();
+      }
+
+      document.querySelectorAll('.igdb-pick-card').forEach((card, cIdx) => {
+        card.classList.toggle('selected', cIdx === idx);
+      });
+
+      const statusEl = document.getElementById('coverApiStatus');
+      statusEl.style.display = 'block';
+      statusEl.style.color = '#4ade80';
+      statusEl.textContent = `Aplicado (${item.source || 'IGDB'}): ${item.name}${item.year ? ` (${item.year})` : ''}`;
+    }
+
+    function renderApiResultsDrawer(items, sourceLabel) {
+      const drawer = document.getElementById('igdbResultsDrawer');
+      const grid = document.getElementById('igdbResultsGrid');
+      const labelEl = document.getElementById('igdbResultsSourceLabel');
+      if (!items || !items.length) {
+        drawer.style.display = 'none';
+        return;
+      }
+
+      labelEl.textContent = `${sourceLabel} (${items.length} encontrados — clique para trocar):`;
+      grid.innerHTML = items.map((item, idx) => `
+        <button type="button" class="igdb-pick-card ${idx === 0 ? 'selected' : ''}" data-pick-idx="${idx}" title="${escapeHtml(item.name)}">
+          <img src="${escapeHtml(item.coverUrl)}" alt="${escapeHtml(item.name)}" loading="lazy">
+          <div class="igdb-pick-meta">
+            <div class="igdb-pick-title">${escapeHtml(item.name)}</div>
+            <div class="igdb-pick-year">${item.year || '—'}</div>
+          </div>
+        </button>
+      `).join('');
+
+      grid.querySelectorAll('.igdb-pick-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.pickIdx);
+          applySelectedApiGame(lastApiSearchResults[idx], idx);
+        });
+      });
+
+      drawer.style.display = 'block';
+    }
+
+    document.getElementById('closeIgdbDrawerBtn').addEventListener('click', () => {
+      document.getElementById('igdbResultsDrawer').style.display = 'none';
+    });
 
     async function fetchGameCoverFromApi() {
       const titleVal = document.getElementById('title').value.trim();
       const statusEl = document.getElementById('coverApiStatus');
       const btnEl = document.getElementById('fetchCoverApiBtn');
+      const drawer = document.getElementById('igdbResultsDrawer');
 
       if (!titleVal) {
         statusEl.style.display = 'block';
@@ -4558,74 +4745,92 @@
       btnEl.textContent = 'Buscando...';
       statusEl.style.display = 'block';
       statusEl.style.color = 'var(--accent-primary)';
-      statusEl.textContent = `Procurando capa para "${titleVal}"...`;
+      statusEl.textContent = `Consultando IGDB para "${titleVal}"...`;
+      drawer.style.display = 'none';
 
       try {
-        let apiKey = (settings.rawgApiKey || '').trim();
-        let foundCover = '';
-        let foundTitle = '';
-        let foundYear = null;
-        let foundGenre = null;
+        let normalizedResults = [];
+        let sourceUsed = 'IGDB';
 
-        // 1) Se houver chave RAWG configurada, consulta RAWG diretamente
-        if (apiKey) {
-          const rawgUrl = `https://api.rawg.io/api/games?key=${encodeURIComponent(apiKey)}&search=${encodeURIComponent(titleVal)}&page_size=1`;
-          const resp = await fetch(rawgUrl);
-          if (!resp.ok) throw new Error(`RAWG HTTP ${resp.status}`);
-          const data = await resp.json();
-          const hit = data && Array.isArray(data.results) ? data.results[0] : null;
-          if (hit) {
-            foundCover = hit.background_image || '';
-            foundTitle = hit.name || '';
-            if (hit.released) foundYear = Number(hit.released.slice(0, 4));
-            if (Array.isArray(hit.genres) && hit.genres[0]) {
-              foundGenre = mapApiGenreToCategory(hit.genres[0].name);
+        // 1) Consulta primária: Supabase Edge Function 'igdb-search' (mesma base do Backloggd)
+        if (supabaseClient) {
+          try {
+            const { data: fnData, error: fnError } = await supabaseClient.functions.invoke('igdb-search', {
+              body: { query: titleVal }
+            });
+            if (!fnError && fnData && Array.isArray(fnData.results) && fnData.results.length > 0) {
+              normalizedResults = fnData.results.map(r => ({
+                ...r,
+                source: 'IGDB'
+              }));
+            } else if (fnError) {
+              console.warn('Edge Function igdb-search fallback:', fnError.message);
+            }
+          } catch (edgeErr) {
+            console.warn('Erro ao chamar igdb-search:', edgeErr.message);
+          }
+        }
+
+        // 2) Fallback secundário: RAWG API (caso IGDB não retorne resultados)
+        if (!normalizedResults.length) {
+          const apiKey = (settings.rawgApiKey || '').trim();
+          if (apiKey) {
+            sourceUsed = 'RAWG';
+            const rawgUrl = `https://api.rawg.io/api/games?key=${encodeURIComponent(apiKey)}&search=${encodeURIComponent(titleVal)}&page_size=5`;
+            const resp = await fetch(rawgUrl);
+            if (resp.ok) {
+              const data = await resp.json();
+              const hits = data && Array.isArray(data.results) ? data.results.filter(h => h.background_image) : [];
+              normalizedResults = hits.map(hit => ({
+                id: hit.id,
+                name: hit.name || '',
+                year: hit.released ? Number(hit.released.slice(0, 4)) : null,
+                coverUrl: hit.background_image || '',
+                genres: Array.isArray(hit.genres) ? hit.genres.map(g => g.name) : [],
+                platforms: Array.isArray(hit.platforms) ? hit.platforms.map(p => p.platform?.name).filter(Boolean) : [],
+                summary: '',
+                screenshots: Array.isArray(hit.short_screenshots)
+                  ? hit.short_screenshots.slice(1, 5).map(s => ({ src: s.image, caption: '' }))
+                  : [],
+                source: 'RAWG'
+              }));
             }
           }
         }
 
-        // 2) Fallback sem chave: consulta catálogo público Steam Store via proxy CORS read-only (AllOrigins)
-        if (!foundCover) {
+        // 3) Fallback terciário: Steam Store pública sem chave
+        if (!normalizedResults.length) {
+          sourceUsed = 'Steam';
           const steamSearchUrl = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(titleVal)}&l=english&cc=US`;
           const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(steamSearchUrl)}`;
           const resp = await fetch(proxyUrl);
           if (resp.ok) {
             const wrapped = await resp.json();
             const parsed = wrapped && wrapped.contents ? JSON.parse(wrapped.contents) : null;
-            const item = parsed && Array.isArray(parsed.items) ? parsed.items[0] : null;
-            if (item && item.id) {
-              // Capa vertical oficial 600x900 da Steam (ideal para o formato Box Art)
-              foundCover = `https://cdn.akamai.steamstatic.com/steam/apps/${item.id}/library_600x900.jpg`;
-              foundTitle = item.name || '';
-            }
+            const items = parsed && Array.isArray(parsed.items) ? parsed.items.slice(0, 5) : [];
+            normalizedResults = items.filter(it => it.id).map(item => ({
+              id: item.id,
+              name: item.name || '',
+              year: null,
+              coverUrl: `https://cdn.akamai.steamstatic.com/steam/apps/${item.id}/library_600x900.jpg`,
+              genres: [],
+              platforms: ['PC'],
+              summary: '',
+              screenshots: [],
+              source: 'Steam'
+            }));
           }
         }
 
-        if (!foundCover) {
+        if (!normalizedResults.length) {
           statusEl.style.color = '#fde047';
-          statusEl.textContent = 'Nenhuma capa encontrada automaticamente. Você pode colar a URL, subir arquivo ou usar a chave RAWG em Temas & Backup.';
+          statusEl.textContent = 'Nenhuma capa encontrada automaticamente. Tente o nome completo em inglês ou cole a URL da capa.';
           return;
         }
 
-        currentCoverDataUrl = foundCover;
-        document.getElementById('coverUrlInput').value = foundCover;
-        if (foundTitle) {
-          document.getElementById('title').value = foundTitle;
-        }
-        if (foundYear && !document.getElementById('editingGameId').value) {
-          document.getElementById('year').value = foundYear;
-        }
-        if (foundGenre) {
-          const gSel = document.getElementById('genreSelect');
-          if (Array.from(gSel.options).some(o => o.value === foundGenre)) {
-            gSel.value = foundGenre;
-            document.getElementById('customGenre').style.display = 'none';
-          }
-        }
-
-        refreshCoverPreview();
-        statusEl.style.color = '#4ade80';
-        statusEl.textContent = `Capa aplicada${foundTitle ? `: ${foundTitle}` : ''}! (Se a capa vertical não existir, cole outra URL ou suba imagem.)`;
+        lastApiSearchResults = normalizedResults;
+        applySelectedApiGame(normalizedResults[0], 0);
+        renderApiResultsDrawer(normalizedResults, `Resultados ${sourceUsed}`);
       } catch (err) {
         statusEl.style.color = '#ff85b8';
         statusEl.textContent = `Não foi possível consultar a API agora (${err.message}).`;
@@ -4637,7 +4842,7 @@
 
     document.getElementById('fetchCoverApiBtn').addEventListener('click', fetchGameCoverFromApi);
 
-    // Fallback automático caso a capa vertical 600x900 da Steam não exista para um título específico (tenta header horizontal)
+    // Fallback automático caso a capa vertical 600x900 da Steam não exista para um título específico
     document.getElementById('coverPreviewImg').addEventListener('error', function () {
       if (this.src && this.src.includes('/library_600x900.jpg')) {
         const fallbackHeader = this.src.replace('/library_600x900.jpg', '/header.jpg');
@@ -4658,6 +4863,11 @@
           coverApiStatus.style.display = 'none';
           coverApiStatus.textContent = '';
         }
+        const igdbDrawer = document.getElementById('igdbResultsDrawer');
+        if (igdbDrawer) {
+          igdbDrawer.style.display = 'none';
+        }
+        lastApiSearchResults = [];
 
         populateModalSelectOptions();
 
