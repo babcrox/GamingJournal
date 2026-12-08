@@ -3349,6 +3349,7 @@
     const SUPABASE_URL = 'https://adlvfbgbudbfomukhani.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_hVTNjxEYLRCtsl-HZJSxuA_53-gQDyv';
     const SUPABASE_TABLE = 'game_libraries';
+    const STORAGE_BUCKET = 'game-covers';
 
     const supabaseClient = window.supabase
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -4384,7 +4385,7 @@
 
         const thumbsHtml = coverThumbs.length > 0
           ? `<div class="book-cover-collage">
-               ${coverThumbs.map(src => `<div class="book-cover-thumb"><img src="${src}" alt="Jogo ${year}"></div>`).join('')}
+               ${coverThumbs.map(src => `<div class="book-cover-thumb"><img loading="lazy" decoding="async" src="${src}" alt="Jogo ${year}"></div>`).join('')}
              </div>`
           : `<div style="height:76px; display:grid; place-items:center; border:1px dashed rgba(255,255,255,0.28); border-radius:8px; margin:10px 0; color:rgba(255,255,255,0.68); font-size:0.78rem; position:relative; z-index:4;">
                Volume vazio — clique para registrar jogos
@@ -4493,7 +4494,16 @@
     document.getElementById('coverFileInput').addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      currentCoverDataUrl = await compressImage(file, 480, 0.82);
+      const previewImg = document.getElementById('coverPreviewImg');
+      previewImg.style.opacity = '0.5';
+      try {
+        currentCoverDataUrl = await uploadImageToStorage(file, 'covers');
+      } catch (err) {
+        console.warn('Fallback para base64 na capa:', err.message);
+        currentCoverDataUrl = await compressImage(file, 480, 0.82);
+      } finally {
+        previewImg.style.opacity = '1';
+      }
       document.getElementById('coverUrlInput').value = '';
       refreshCoverPreview();
       e.target.value = '';
@@ -4618,11 +4628,84 @@
       });
     }
 
+    function compressImageToBlob(file, maxWidth = 1280, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            canvas.toBlob(
+              (blob) => (blob ? resolve(blob) : reject(new Error('Falha ao comprimir imagem'))),
+              'image/jpeg',
+              quality
+            );
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadImageToStorage(file, folder = 'covers') {
+      if (!supabaseClient) {
+        throw new Error('Cliente Supabase não inicializado.');
+      }
+      const session = await verifySupabaseSession();
+      if (!session || !session.user) {
+        throw new Error('Autentique-se no Supabase para enviar imagens ao Storage.');
+      }
+
+      const maxW = folder === 'covers' ? 600 : 1280;
+      const qual = folder === 'covers' ? 0.82 : 0.78;
+      const blob = await compressImageToBlob(file, maxW, qual);
+
+      const safeRand = Math.random().toString(36).slice(2, 8);
+      const filePath = `${session.user.id}/${folder}/${Date.now()}-${safeRand}.jpg`;
+
+      const { error } = await supabaseClient.storage
+        .from(STORAGE_BUCKET)
+        .upload(filePath, blob, {
+          contentType: 'image/jpeg',
+          cacheControl: '31536000',
+          upsert: false
+        });
+
+      if (error) throw error;
+
+      const { data } = supabaseClient.storage
+        .from(STORAGE_BUCKET)
+        .getPublicUrl(filePath);
+
+      return data.publicUrl;
+    }
+
     document.getElementById('shotFiles').addEventListener('change', async (e) => {
       const files = Array.from(e.target.files);
+      if (!files.length) return;
+      const counter = document.getElementById('shotCounter');
+      counter.textContent = 'Enviando imagens...';
       for (const file of files) {
-        const compressed = await compressImage(file);
-        currentScreenshots.push({ src: compressed, caption: '' });
+        try {
+          const publicUrl = await uploadImageToStorage(file, 'screenshots');
+          currentScreenshots.push({ src: publicUrl, caption: '' });
+        } catch (err) {
+          console.warn('Fallback para base64 na screenshot:', err.message);
+          const compressed = await compressImage(file);
+          currentScreenshots.push({ src: compressed, caption: '' });
+        }
       }
       e.target.value = '';
       renderPreviews();
@@ -4855,7 +4938,7 @@
               <div class="compact-cover-wrap">
                 ${isPlat ? `<div class="compact-plat-gem" title="Platinado / Full Art">${PIXEL_ICONS.gem(13)}</div>` : ''}
                 ${score !== null && game.status !== 'Backlog' ? `<div class="compact-score-pill">RANK ${rankInfo.rank}</div>` : ''}
-                <img src="${coverSrc}" alt="Capa de ${escapeHtml(game.title)}">
+                <img loading="lazy" decoding="async" src="${coverSrc}" alt="Capa de ${escapeHtml(game.title)}">
               </div>
               <div class="compact-info">
                 <h3 class="compact-title">${escapeHtml(game.title)}</h3>
@@ -4898,7 +4981,7 @@
         const mosaicHtml = shots.length === 0
           ? `<div class="card-scrap-collage"><div class="mosaic-placeholder"><span>Sem capturas ainda</span></div><span class="open-hint">Abrir →</span></div>`
           : `<div class="card-scrap-collage ${shots.length === 1 ? 'single' : ''}">
-               ${shots.map(s => `<div class="mini-polaroid"><img src="${s.src}" alt="${escapeHtml(game.title)}"></div>`).join('')}
+               ${shots.map(s => `<div class="mini-polaroid"><img loading="lazy" decoding="async" src="${s.src}" alt="${escapeHtml(game.title)}"></div>`).join('')}
                <span class="open-hint">Abrir →</span>
              </div>`;
 
@@ -4917,7 +5000,7 @@
             <div class="card-media-showcase">
               <div class="game-box-art">
                 <div class="game-box-art-header">${escapeHtml(game.platform)}</div>
-                <img src="${coverSrc}" alt="Capa de ${escapeHtml(game.title)}">
+                <img loading="lazy" decoding="async" src="${coverSrc}" alt="Capa de ${escapeHtml(game.title)}">
               </div>
               ${mosaicHtml}
             </div>
@@ -5068,7 +5151,7 @@
              ${shots.map((s, idx) => `
                <figure class="pasted-polaroid" onclick="openLightbox(${game.id}, ${idx})">
                  <div class="washi-tape"></div>
-                 <img src="${s.src}" alt="Captura ${idx + 1}">
+                 <img loading="lazy" decoding="async" src="${s.src}" alt="Captura ${idx + 1}">
                  <figcaption class="polaroid-hand-caption">${s.caption ? escapeHtml(s.caption) : `Captura #${idx + 1}`}</figcaption>
                </figure>
              `).join('')}
@@ -5099,7 +5182,7 @@
                 <div class="book-hero-header">
                   <div class="book-detail-boxart">
                     <div class="game-box-art-header">${escapeHtml(game.platform)}</div>
-                    <img src="${coverSrc}" alt="Capa de ${escapeHtml(game.title)}">
+                    <img loading="lazy" decoding="async" src="${coverSrc}" alt="Capa de ${escapeHtml(game.title)}">
                   </div>
                   <div>
                     <span class="book-date-stamp">JOGADOS EM ${game.year} • ${escapeHtml(game.genre || 'Aventura')} ${game.hoursPlayed ? `• ${game.hoursPlayed}h` : ''}</span>
@@ -5382,7 +5465,7 @@
 
           <div class="goty-main-winner" onclick="openGameDetail(${overallGoty.id})">
             <div style="display:flex; align-items:center; gap:16px;">
-              <img src="${getGameCoverSrc(overallGoty)}" alt="Capa" style="width:64px; height:84px; object-fit:cover; border-radius:6px; border:2px solid var(--accent-primary); flex-shrink:0;">
+              <img loading="lazy" decoding="async" src="${getGameCoverSrc(overallGoty)}" alt="Capa" style="width:64px; height:84px; object-fit:cover; border-radius:6px; border:2px solid var(--accent-primary); flex-shrink:0;">
               <div>
                 <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--accent-primary); font-weight:800;">GAME OF THE YEAR ${targetYear} (VENCEDOR GERAL)</div>
                 <div style="font-family:'Fraunces', serif; font-size:1.45rem; font-weight:700; color:#fff; margin:4px 0;">${escapeHtml(overallGoty.title)}</div>
@@ -5431,7 +5514,7 @@
               <div class="ranking-row" onclick="openGameDetail(${g.id})">
                 <div style="display:flex; align-items:center; gap:12px; min-width:0;">
                   <span class="rank-pos ${topClass}">#${idx + 1}</span>
-                  <img src="${getGameCoverSrc(g)}" alt="" style="width:36px; height:48px; object-fit:cover; border-radius:4px; border:1px solid var(--border-soft); flex-shrink:0;">
+                  <img loading="lazy" decoding="async" src="${getGameCoverSrc(g)}" alt="" style="width:36px; height:48px; object-fit:cover; border-radius:4px; border:1px solid var(--border-soft); flex-shrink:0;">
                   <div style="min-width:0;">
                     <strong style="display:flex; align-items:center; gap:6px; font-size:0.95rem; word-break:break-word;">${escapeHtml(g.title)} ${g.status === 'Platinado' ? PIXEL_ICONS.trophy(14) : ''}</strong>
                     <span style="font-size:0.78rem; color:var(--ink-muted);">${escapeHtml(g.genre || 'Aventura')} • ${escapeHtml(g.platform)}</span>
@@ -5477,7 +5560,7 @@
         ? `<p style="color: var(--ink-muted); font-size: 0.9rem;">Nenhuma screenshot anexada em ${targetYear}.</p>`
         : moments.slice(0, 12).map(m => `
             <div class="recap-moment-item" onclick="openLightbox(${m.gameId}, ${m.idx})">
-              <img src="${m.src}" alt="${escapeHtml(m.gameTitle)}">
+              <img loading="lazy" decoding="async" src="${m.src}" alt="${escapeHtml(m.gameTitle)}">
               <span>${escapeHtml(m.gameTitle)}</span>
             </div>
           `).join('');
